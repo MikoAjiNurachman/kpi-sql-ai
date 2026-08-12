@@ -1,0 +1,114 @@
+metrics:
+  # TANPA family, dan itu DISENGAJA: padanan 5G-nya (user_dl_throughput_5g)
+  # bersatuan Mbps sementara yang ini kbps. Menyatukannya dalam satu family
+  # berarti satu kolom hasil berisi dua satuan berbeda tanpa penanda apa pun.
+  # Dikunci oleh TestCrossTechDitolak — jangan diisi tanpa konversi satuan.
+  - id: user_dl_throughput_kbps
+    label: "User DL Throughput (kbps)"
+    # "user throughput" dan "throughput user" TANPA arah sengaja dibiarkan di
+    # sini: DL adalah arah yang ditanyakan secara default. Pertanyaan yang
+    # menyebut "ul"/"uplink" akan menang di user_ul_throughput_kbps karena
+    # aliasnya lebih spesifik.
+    aliases: ["user dl throughput", "user throughput", "throughput user",
+              "dl throughput user", "user dl thp", "throughput dl user",
+              "user downlink throughput", "throughput downlink user"]
+    category: quality
+    table: meas_4g_daily
+    kind: gauge
+    agg: avg
+    column: user_dl_throughput_kbps
+    unit: kbps
+    higher_is_better: true
+    # weight: dl_traffic_volume_mbyte   # <-- JANGAN aktifkan tanpa persetujuan SME
+    notes: >
+      KEPUTUSAN SME TERTUNDA. Script asli memakai avg() polos, jadi rata-rata
+      antar cell tidak berbobot trafik. Weighted average lebih tepat secara
+      statistik, TAPI PoC sengaja mempertahankan perilaku lama supaya angkanya
+      bisa dicocokkan 1:1 dengan hasil manual saat verifikasi M2.
+      Ajukan ke client sebagai temuan, jangan diubah sepihak.
+
+  # Tiga metric di bawah SEBELUMNYA TIDAK ADA di katalog padahal kolomnya
+  # tersedia di testdata/sample_query.sql baris 53-55, sehingga pertanyaan
+  # "user ul throughput" atau "cell throughput" pada 4G tidak punya kandidat
+  # sama sekali dan retrieval melompat ke metric 5G yang salah teknologi.
+  #
+  # SEMUANYA TANPA family. Padanan 5G-nya ada (user_ul_throughput_5g,
+  # cell_dl_throughput_5g, cell_ul_throughput_5g) TAPI bersatuan Mbps,
+  # sementara sisi 4G kbps. Menyatukan mereka butuh konversi satuan di
+  # renderer — keputusan SME, bukan sesuatu yang boleh disimpulkan dari
+  # kemiripan nama.
+  - id: user_ul_throughput_kbps
+    label: "User UL Throughput (kbps)"
+    aliases: ["user ul throughput", "user uplink throughput", "throughput ul user",
+              "ul throughput user", "user ul thp", "throughput uplink user"]
+    category: quality
+    table: meas_4g_daily
+    kind: gauge
+    agg: avg
+    column: user_ul_throughput_kbps
+    unit: kbps
+    higher_is_better: true
+    notes: "Catatan avg-of-avg yang sama seperti user_dl_throughput_kbps berlaku di sini."
+
+  # Cell throughput MENGUKUR HAL BERBEDA dari user throughput: pembaginya
+  # waktu sibuk sel, bukan per-user. Jangan dijadikan alias satu sama lain.
+  - id: cell_dl_throughput_kbps
+    label: "Cell DL Throughput (kbps)"
+    aliases: ["cell dl throughput", "cell downlink throughput", "throughput dl cell",
+              "dl throughput cell", "cell dl thp"]
+    category: quality
+    table: meas_4g_daily
+    kind: gauge
+    agg: avg
+    column: cell_dl_throughput_kbps
+    unit: kbps
+    higher_is_better: true
+    notes: "Catatan avg-of-avg yang sama seperti user_dl_throughput_kbps berlaku di sini."
+
+  - id: cell_ul_throughput_kbps
+    label: "Cell UL Throughput (kbps)"
+    aliases: ["cell ul throughput", "cell uplink throughput", "throughput ul cell",
+              "ul throughput cell", "cell ul thp"]
+    category: quality
+    table: meas_4g_daily
+    kind: gauge
+    agg: avg
+    column: cell_ul_throughput_kbps
+    unit: kbps
+    higher_is_better: true
+    notes: "Catatan avg-of-avg yang sama seperti user_dl_throughput_kbps berlaku di sini."
+
+  - id: spectral_efficiency
+    label: "Spectral Efficiency"
+    # "se" DIBUANG — dua huruf, cocok ke terlalu banyak hal, dan terbukti
+    # membuat spectral_efficiency ikut terpilih pada pertanyaan yang tidak
+    # menyebutnya sama sekali. Kesalahan yang sama persis dengan alias "rrc"
+    # telanjang di rrc_setup_sr. Alias sependek ini tidak pernah sepadan
+    # risikonya.
+    aliases: ["spectral efficiency", "efisiensi spektral", "spectrum efficiency",
+              "efisiensi spektrum", "spectral eff"]
+    category: quality
+    table: meas_4g_daily
+    kind: gauge
+    agg: avg
+    column: spectral_efficiency
+    unit: ratio
+    higher_is_better: true
+    notes: >
+      TANPA family. Padanan 5G-nya (spectrum_efficiency_5g) bersatuan
+      bps_per_hz sedangkan satuan kolom 4G ini tidak dinyatakan di script
+      sumber — diisi `ratio` sebagai penanda BELUM DIPASTIKAN.
+      Konfirmasi satuannya ke SME sebelum menyatukannya lintas teknologi.
+
+  - id: average_cqi
+    family: cqi
+    label: "Average CQI"
+    aliases: ["cqi", "average cqi", "avg cqi", "rata-rata cqi", "cqi rata rata"]
+    category: quality
+    table: meas_4g_daily
+    kind: gauge
+    agg: avg
+    column: average_cqi
+    unit: ratio
+    higher_is_better: true
+    notes: "Catatan avg-of-avg yang sama seperti user_dl_throughput_kbps berlaku di sini."

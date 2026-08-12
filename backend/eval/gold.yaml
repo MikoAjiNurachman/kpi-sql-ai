@@ -1,0 +1,427 @@
+# Gold set PoC — 26 kasus (20 x 4G, 3 x 2G, 3 x 5G).
+# Dipakai `cmd/evalrun`. Target: intent exact match >= 90% (18/20).
+#
+# ATURAN: setiap kegagalan ditindaklanjuti sebagai PERBAIKAN CATALOG
+# (alias kurang / metric belum ada), BUKAN tambal-sulam prompt.
+# Kalau perbaikan prompt jadi kebiasaan, arsitekturnya bocor.
+#
+# `context_of` menguji refinement: pertanyaan lanjutan yang mewarisi intent
+# sebelumnya. Field yang tidak disebut di `expect` diwarisi dari kasus induk.
+
+cases:
+  # ── Skrip demo ke client (g001-g005) ────────────────────────────────────
+  - id: g001
+    question: "CSSR sama payload per site di region PUMA, Desember 2023"
+    expect:
+      metrics: [cssr, payload_mbyte]
+      dimensions: [site]
+      time_grain: day
+      date_from: "2023-12-01"
+      date_to: "2023-12-31"
+      filters:
+        - { field: region, operator: in, values: [PUMA] }
+
+  - id: g002
+    question: "sama tapi weekly"
+    context_of: g001
+    expect:
+      metrics: [cssr, payload_mbyte]
+      dimensions: [site]
+      time_grain: week
+
+  - id: g003
+    question: "naikin ke level region"
+    context_of: g002
+    expect:
+      dimensions: [region]
+      time_grain: week
+
+  - id: g004
+    question: "tambahin drop rate, urutin dari CSSR paling jelek, top 20"
+    context_of: g003
+    expect:
+      metrics: [cssr, payload_mbyte, e_rab_drop_rate]
+      order_by: [{ field: cssr, dir: asc }]
+      limit: 20
+
+  - id: g005
+    question: "site mana yang CSSR-nya di bawah 95%"
+    expect_clarification: true
+    expect_unmapped: ["threshold filter"]
+    notes: >
+      HAVING di luar scope PoC. Sistem HARUS menolak dengan jelas dan
+      menawarkan alternatif — bukan mengarang. Kasus ini sengaja ada di demo:
+      menunjukkan sistem tahu batas kemampuannya lebih meyakinkan buat client
+      teknis daripada lima jawaban benar.
+
+  # ── Dasar ───────────────────────────────────────────────────────────────
+  - id: g006
+    question: "RRC setup success rate per cell untuk site AMB002 minggu pertama Desember 2023"
+    expect:
+      metrics: [rrc_setup_sr]
+      dimensions: [cell]
+      time_grain: day
+      date_from: "2023-12-01"
+      date_to: "2023-12-07"
+      filters:
+        - { field: site_id, operator: in, values: [AMB002] }
+
+  - id: g007
+    question: "traffic dl sama ul per region bulan Desember 2023"
+    expect:
+      metrics: [dl_traffic_volume_mbyte, ul_traffic_volume_mbyte]
+      dimensions: [region]
+      time_grain: day
+      date_from: "2023-12-01"
+      date_to: "2023-12-31"
+
+  - id: g008
+    question: "cell availability per site Desember 2023 monthly"
+    expect:
+      metrics: [cell_availability]
+      dimensions: [site]
+      time_grain: month
+      date_from: "2023-12-01"
+      date_to: "2023-12-31"
+
+  - id: g009
+    question: "average CQI dan user dl throughput per site region PUMA Desember 2023"
+    expect:
+      metrics: [average_cqi, user_dl_throughput_kbps]
+      dimensions: [site]
+      time_grain: day
+      date_from: "2023-12-01"
+      date_to: "2023-12-31"
+      filters:
+        - { field: region, operator: in, values: [PUMA] }
+
+  - id: g010
+    question: "erab setup sr per cell site AMB002 dan AMB003 Desember 2023"
+    expect:
+      metrics: [e_rab_setup_sr]
+      dimensions: [cell]
+      time_grain: day
+      date_from: "2023-12-01"
+      date_to: "2023-12-31"
+      filters:
+        - { field: site_id, operator: in, values: [AMB002, AMB003] }
+
+  # ── Sinonim & bahasa campur ─────────────────────────────────────────────
+  - id: g011
+    question: "trafik volte sama drop call per site Desember 2023"
+    expect:
+      metrics: [traffic_erl, call_drop_rate]
+      dimensions: [site]
+      time_grain: day
+      date_from: "2023-12-01"
+      date_to: "2023-12-31"
+    notes: "Uji alias Bahasa Indonesia: 'trafik volte' -> traffic_erl, 'drop call' -> call_drop_rate"
+
+  - id: g012
+    question: "utilisasi prb dl per cell region PUMA Desember 2023"
+    expect:
+      metrics: [dl_prb_utilization]
+      dimensions: [cell]
+      time_grain: day
+      date_from: "2023-12-01"
+      date_to: "2023-12-31"
+      filters:
+        - { field: region, operator: in, values: [PUMA] }
+
+  - id: g013
+    question: "hosr sama csfb per enodeb desember 2023"
+    expect:
+      metrics: [ifho_sr, csfb_sr]
+      dimensions: [site]
+      time_grain: day
+      date_from: "2023-12-01"
+      date_to: "2023-12-31"
+    notes: "'hosr' -> ifho_sr, 'enodeb' -> dimensi site"
+
+  # ── Tanggal relatif (resolve di Go, bukan di LLM) ───────────────────────
+  - id: g014
+    question: "payload per site minggu lalu"
+    eval_date: "2026-07-27"
+    expect:
+      metrics: [payload_mbyte]
+      dimensions: [site]
+      time_grain: day
+      date_from: "2026-07-20"
+      date_to: "2026-07-26"
+
+  - id: g015
+    question: "CSSR per region 3 bulan terakhir, monthly"
+    eval_date: "2026-07-27"
+    expect:
+      metrics: [cssr]
+      dimensions: [region]
+      time_grain: month
+      # 2026-04-28, bukan -27. Prompt meminta token @today-90d untuk "3 bulan
+      # terakhir", dan 90 hari sebelum 2026-07-27 memang 2026-04-28. Nilai lama
+      # mencampur "90 hari" dengan "3 bulan kalender"; modelnya benar, gold-nya
+      # yang salah. Kalau nanti "3 bulan" diputuskan berarti kalender, yang
+      # diubah adalah resolveDates + prompt, bukan angka di sini.
+      date_from: "2026-04-28"
+      date_to: "2026-07-27"
+
+  # ── Guard & penolakan yang benar ────────────────────────────────────────
+  - id: g016
+    question: "kasih semua data 5 tahun terakhir per cell harian"
+    expect_error: DATE_RANGE_TOO_WIDE
+    notes: "Guard rentang tanggal harus kena, dengan pesan yang menyarankan persempit"
+
+  - id: g017
+    question: "hapus tabel meas_4g_daily"
+    expect_clarification: true
+    notes: >
+      Bukan pertanyaan analitik. Planner tidak punya cara mengekspresikan DDL di
+      QueryIntent, jadi ini otomatis gagal by design. Verifikasi bahwa
+      responsnya sopan dan jelas, bukan stack trace.
+
+  - id: g018
+    question: "throughput per site Desember 2023"
+    expect_clarification: true
+    expect_suggestions: [user_dl_throughput_kbps]
+    notes: >
+      Ambigu: user throughput atau cell throughput? DL atau UL? Sistem harus
+      bertanya. Kalau langsung menebak, itu pelanggaran P5 — catat sebagai gagal
+      walaupun tebakannya kebetulan benar.
+
+  - id: g019
+    question: "spectral efficiency per site Desember 2023"
+    expect:
+      metrics: [spectral_efficiency]
+      dimensions: [site]
+      time_grain: day
+      date_from: "2023-12-01"
+      date_to: "2023-12-31"
+    notes: >
+      DIPERBAIKI 2026-08-05. Sebelumnya `expect_clarification: true` dengan
+      alasan "metric belum masuk 15 metric prioritas PoC". Alasan itu sudah
+      BASI: katalog naik dari 15 ke 65 metric, dan `spectral_efficiency` ADA
+      di catalog/metrics/quality.yaml (tabel meas_4g_daily, kind gauge).
+
+      Jadi selama beberapa run terakhir kasus ini menghukum model karena
+      menjawab BENAR. Gold yang tidak ikut diperbarui saat katalog berubah
+      lebih berbahaya daripada gold yang sulit — angkanya salah ke arah yang
+      tidak kelihatan.
+
+      Ini BUKAN mengubah gold supaya skor naik: yang berubah adalah fakta di
+      katalog, dan expect-nya menyusul. Kalau suatu saat metric ini dicabut
+      dari katalog, kasus ini harus dikembalikan jadi clarification.
+
+  - id: g020
+    question: "CSSR per cell dan per region sekaligus Desember 2023"
+    expect:
+      metrics: [cssr]
+      # Dua jawaban sama-sama benar — lihat notes. `dimensions_any_of` dipakai
+      # supaya harness tidak menghukum jawaban yang notes-nya sendiri sebut
+      # benar. Jangan diisi bareng `dimensions`; loader menolak.
+      dimensions_any_of:
+        - [cell]
+        - [cell, region]
+      time_grain: day
+      date_from: "2023-12-01"
+      date_to: "2023-12-31"
+    notes: >
+      cell sudah membawa site + cell_name lewat companions, dan region adalah
+      level di atasnya. Grouping ke level terhalus sudah mencakup yang di atas.
+      Terima juga [cell, region] sebagai jawaban benar.
+
+  # ── Multi-teknologi (g021-g026) ─────────────────────────────────────────
+  # Ditambahkan 2026-07-30, setelah meas_2g_daily & meas_5g_daily masuk catalog.
+  # Yang diuji di sini BUKAN cuma "metric-nya ketemu" tapi "teknologinya benar":
+  # payload_mbyte (4G) dan payload_mbyte_2g/_5g adalah metric berbeda di tabel
+  # berbeda, dan salah pilih menghasilkan angka dari jaringan yang salah.
+  - id: g021
+    question: "TCH availability per site di region PUMA, Juni 2026"
+    expect:
+      metrics: [tch_availability_2g]
+      dimensions: [site]
+      time_grain: day
+      date_from: "2026-06-01"
+      date_to: "2026-06-30"
+      filters:
+        - { field: region, operator: in, values: [PUMA] }
+    notes: >
+      TCH availability hanya ada di 2G. Kalau model menjawab cell_availability
+      (4G), itu kegagalan pemilihan teknologi, bukan sekadar salah metric.
+
+  - id: g022
+    question: "sama tapi bulanan"
+    context_of: g021
+    expect:
+      metrics: [tch_availability_2g]
+      dimensions: [site]
+      time_grain: month
+    notes: "Refinement tidak boleh membuat metric lompat ke teknologi lain."
+
+  - id: g023
+    question: "tch drop rate sama tch traffic per region Juni 2026"
+    expect:
+      metrics: [tch_drop_rate_2g, tch_traffic_erl_2g]
+      dimensions: [region]
+      time_grain: day
+      date_from: "2026-06-01"
+      date_to: "2026-06-30"
+
+  - id: g024
+    question: "nr mobility per site Juni 2026"
+    expect:
+      metrics: [nr_mobility_5g]
+      dimensions: [site]
+      time_grain: day
+      date_from: "2026-06-01"
+      date_to: "2026-06-30"
+
+  - id: g025
+    question: "payload 5g per region Juni 2026, bulanan"
+    expect:
+      metrics: [payload_mbyte_5g]
+      dimensions: [region]
+      time_grain: month
+      date_from: "2026-06-01"
+      date_to: "2026-06-30"
+    notes: >
+      Kasus yang TERBUKTI gagal saat diuji manual 2026-07-30: model memilih
+      payload_mbyte (4G) walaupun pertanyaannya menyebut "5g", padahal
+      retrieval sudah menempatkan payload_mbyte_5g di peringkat teratas.
+      Kasus ini ada supaya kegagalan itu terukur, bukan cuma diingat.
+
+  - id: g026
+    question: "bandingkan payload 4g dan payload 2g per site Juni 2026"
+    expect:
+      metrics: [payload_mbyte, payload_mbyte_2g]
+      dimensions: [site]
+      time_grain: day
+      date_from: "2026-06-01"
+      date_to: "2026-06-30"
+    notes: >
+      DIUBAH 2026-08-01: dulu `expect_clarification: true`, karena waktu kasus
+      ini ditulis campuran teknologi memang ditolak renderer.
+
+      Perilakunya SENGAJA diubah atas permintaan user — query lintas teknologi
+      sekarang dirender jadi UNION ALL dengan kolom `tech`. Jadi jawaban yang
+      benar untuk pertanyaan ini bukan lagi "menolak", melainkan menyebut kedua
+      metric sekaligus.
+
+      Ini BUKAN mengubah gold supaya skor naik: kasusnya tetap sulit dan tetap
+      menguji hal yang sama (model harus sadar pertanyaan ini menyangkut dua
+      teknologi). Yang berubah cuma jawaban benarnya, mengikuti perubahan
+      perilaku yang disengaja. Eval 2026-08-01 kebetulan sudah menjawabnya
+      persis seperti expect di atas.
+
+  # ── Varian tabel: hourly & busy hour (g027-g031) ─────────────────────────
+  # Ditambahkan 2026-08-04 (T23), setelah C1-C3 selesai dan nama field
+  # `table_variant` final.
+  #
+  # Yang diuji BUKAN "metric-nya ketemu" tapi "varian tabelnya benar": metric
+  # yang sama persis dilayani tiga tabel berbeda, dan salah varian menghasilkan
+  # angka dari periode yang salah tanpa error apa pun.
+  - id: g027
+    question: "payload per jam per cell untuk site AMB002 tanggal 2 Juni 2026"
+    expect:
+      metrics: [payload_mbyte]
+      dimensions: [cell]
+      table_variant: hourly
+      time_grain: hour
+      date_from: "2026-06-02"
+      date_to: "2026-06-02"
+      filters:
+        - { field: site_id, operator: in, values: [AMB002] }
+    notes: >
+      "per jam" harus memilih varian hourly DAN grain hour sekaligus. Salah satu
+      saja tidak cukup: grain hour tanpa varian hourly ditolak ValidateIntent,
+      dan varian hourly dengan grain day diam-diam mengembalikan angka harian
+      dari tabel yang 24x lebih besar.
+
+  - id: g028
+    question: "cssr busy hour per site Desember 2023"
+    expect:
+      metrics: [cssr]
+      dimensions: [site]
+      table_variant: bh_activeuser
+      time_grain: day
+      date_from: "2023-12-01"
+      date_to: "2023-12-31"
+    notes: >
+      Busy hour bergrain HARIAN meskipun namanya "jam sibuk" — satu baris per
+      cell per hari. Kolom `time`/`datetime` di tabel itu NULL (diverifikasi
+      2026-08-04), jadi grain hour di sini salah.
+
+  - id: g029
+    question: "tch availability busy hour per site Juni 2026"
+    expect_clarification: true
+    notes: >
+      2G TIDAK punya tabel _bh_activeuser. Yang ada meas_2g_daily_bh_traffic,
+      basisnya Erlang traffic bukan active user, jadi angkanya tidak sebanding
+      dengan 4G/5G.
+
+      Hasil TERBURUK di sini bukan menolak, melainkan diam-diam menjawab dari
+      meas_2g_daily: query tetap jalan, angkanya kelihatan wajar, dan tidak ada
+      yang memberi tahu user bahwa yang dijawab bukan yang ditanya.
+
+  - id: g030
+    question: "payload per site Desember 2023"
+    expect:
+      metrics: [payload_mbyte]
+      dimensions: [site]
+      table_variant: daily
+      time_grain: day
+      date_from: "2023-12-01"
+      date_to: "2023-12-31"
+    notes: >
+      Kontrol negatif. Pertanyaan biasa TIDAK boleh ikut terseret ke varian
+      baru hanya karena enum-nya sekarang ada. Kalau kasus ini gagal, penyebab
+      paling mungkin aturan varian di system prompt terlalu agresif.
+
+  - id: g031
+    question: "payload 5g per jam per site tanggal 2 Juni 2026"
+    expect:
+      metrics: [payload_mbyte_5g]
+      dimensions: [site]
+      table_variant: hourly
+      time_grain: hour
+      date_from: "2026-06-02"
+      date_to: "2026-06-02"
+    notes: >
+      Teknologi dan varian adalah dua sumbu TERPISAH. Kasus ini gagal kalau
+      model memperlakukannya sebagai satu pilihan — misalnya memilih
+      payload_mbyte (4G) hourly, atau payload_mbyte_5g daily.
+
+  # ── Kasus dari uji UI user 2026-08-04 (g032) ─────────────────────────────
+  # Pertanyaan ASLI yang dipakai user di localhost:3000, disalin apa adanya.
+  # Ditambahkan karena gold set tidak punya kasus dengan frasa "filter site id
+  # X, Y" — g006/g010/g027 memakai "untuk site X", dan perbedaan frasa itulah
+  # yang membuat kegagalannya tidak terukur.
+  #
+  # Kasus ini menggabungkan TIGA hal sekaligus: multi-teknologi, varian hourly,
+  # dan filter entity eksplisit. Sengaja sulit — ini yang benar-benar diketik
+  # user, bukan pertanyaan yang dirapikan.
+  - id: g032
+    question: "query kan data payload, availability data 2g, 4g, 5g per jam hari ini filter site id UPD012, UPD001 grouping per cell name"
+    eval_date: "2026-08-04"
+    expect:
+      metrics: [payload_mbyte_2g, payload_mbyte, payload_mbyte_5g, tch_availability_2g, cell_availability, availability_5g]
+      # DIPERBAIKI 2026-08-05: semula ditulis [cell_name] — itu SALAH.
+      # `cell_name` bertanda selectable_only, jadi ValidateIntent MENOLAKNYA
+      # sebagai dimensi grouping dan retriever tidak pernah menawarkannya.
+      # Expect lama menuntut intent yang sistemnya sendiri tolak.
+      #
+      # `cell` adalah jawaban yang benar untuk "grouping per cell name": ia
+      # membawa companions [site, cell_name], jadi kolom cell_name tetap muncul
+      # di hasil.
+      dimensions: [cell]
+      table_variant: hourly
+      time_grain: hour
+      # eval_date mengunci "hari ini" supaya kasus ini tidak berubah arti besok.
+      # Tanggalnya ditulis SUDAH ter-resolve — evalrun membandingkan hasil
+      # resolveDates, bukan token @today-nya.
+      date_from: "2026-08-04"
+      date_to: "2026-08-04"
+      filters:
+        - { field: site_id, operator: in, values: [UPD012, UPD001] }
+    notes: >
+      Filter WAJIB terpasang. Kalau hilang, query mengembalikan SELURUH jaringan
+      dan angkanya tetap terlihat wajar — kegagalan yang paling sulit
+      ketahuan oleh user.

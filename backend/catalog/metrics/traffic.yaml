@@ -1,0 +1,82 @@
+metrics:
+  - id: payload_mbyte
+    family: payload
+    label: "Payload (MByte)"
+    aliases: ["payload", "traffic", "trafik", "total traffic", "volume",
+              "payload mbyte", "total payload", "data volume"]
+    category: traffic
+    table: meas_4g_daily
+    kind: counter
+    agg: sum
+    column: payload_mbyte
+    unit: mbyte
+
+  - id: dl_traffic_volume_mbyte
+    family: dl_payload
+    label: "DL Traffic Volume (MByte)"
+    aliases: ["dl traffic", "downlink traffic", "traffic dl", "dl volume",
+              "trafik download", "dl payload"]
+    category: traffic
+    table: meas_4g_daily
+    kind: counter
+    agg: sum
+    column: dl_traffic_volume_mbyte
+    unit: mbyte
+
+  - id: ul_traffic_volume_mbyte
+    family: ul_payload
+    label: "UL Traffic Volume (MByte)"
+    aliases: ["ul traffic", "uplink traffic", "traffic ul", "ul volume",
+              "trafik upload", "ul payload"]
+    category: traffic
+    table: meas_4g_daily
+    kind: counter
+    agg: sum
+    column: ul_traffic_volume_mbyte
+    unit: mbyte
+
+  # Ditambahkan 2026-08-01. User menanyakan kolom
+  # `maximum_number_of_rrc_connection_user_unit` dan sistem malah menjawab
+  # dengan max_rrc_user_5g (tabel 5G) — karena padanan 4G-nya memang TIDAK ADA
+  # di katalog. Kolomnya sendiri sudah lama ada di meas_4g_daily.
+  #
+  # agg: max, BUKAN sum. Menjumlahkan puncak antar cell DAN antar hari
+  # menghasilkan angka yang tidak berarti (satu cell dihitung berkali-kali per
+  # hari). Sama seperti max_rrc_user_5g.
+  #
+  # CATATAN: user memintanya sebagai "sum of maximum_number_of...". Menjumlah
+  # puncak per-cell di SATU hari itu praktik yang wajar untuk memperkirakan user
+  # serempak se-network, tapi model metric sekarang memakai agg yang sama untuk
+  # rollup antar-dimensi DAN antar-waktu — jadi "sum antar cell, max antar hari"
+  # belum bisa diungkapkan. Butuh keputusan sebelum diubah.
+  - id: max_rrc_user
+    family: max_rrc_user
+    label: "Max RRC User (4G)"
+    # Nama kolom mentah ikut jadi alias: user memang menempelkan nama kolom dari
+    # skema client ke pertanyaan. Tanpa ini, "maximum_number_of_rrc_connection_
+    # user_unit" kalah oleh rrc_setup_sr, karena tokenizer memecah nama kolom
+    # dan kata "rrc" cocok ke metric lain.
+    aliases: ["max rrc user", "maximum rrc user", "rrc connected user",
+              "max rrc connection user", "user rrc maksimum", "puncak user rrc",
+              "maximum_number_of_rrc_connection_user_unit",
+              "maximum_number_of_rrc_connection_user", "sum(rrc_user)", "rrc user", "jumlah user rrc"]
+    category: traffic
+    table: meas_4g_daily
+    kind: gauge
+    agg: max
+    column: maximum_number_of_rrc_connection_user_unit
+    unit: count
+    higher_is_better: true
+
+  - id: mean_rrc_user
+    label: "Mean RRC User (4G)"
+    aliases: ["mean rrc user", "average rrc user", "avg rrc user",
+              "rata rata user rrc", "mean_number_of_rrc_connection_user_unit",
+              "mean_number_of_rrc_connection_user", "rata rata rrc user"]
+    category: traffic
+    table: meas_4g_daily
+    kind: gauge
+    agg: avg
+    column: mean_number_of_rrc_connection_user_unit
+    unit: count
+    higher_is_better: true

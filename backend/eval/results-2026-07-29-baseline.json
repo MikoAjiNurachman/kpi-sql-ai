@@ -1,0 +1,1377 @@
+{
+  "timestamp": "2026-07-29T08:11:27Z",
+  "config": {
+    "model": "qwen3.6-35b-a3b",
+    "base_url": "http://127.0.0.1:1234/v1",
+    "embed_model": "text-embedding-nomic-embed-text-v1.5",
+    "embed_cache_path": "catalog\\.embeddings\\embeddings.json",
+    "embed_cache_exists": true,
+    "disable_thinking": false,
+    "timeout_sec": 300
+  },
+  "cases": [
+    {
+      "id": "g001",
+      "question": "CSSR sama payload per site di region PUMA, Desember 2023",
+      "status": "pass",
+      "scored": true,
+      "actual_intent": {
+        "metrics": [
+          "cssr",
+          "payload_mbyte"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": [
+          {
+            "field": "region",
+            "operator": "in",
+            "values": [
+              "PUMA"
+            ]
+          }
+        ],
+        "order_by": null,
+        "limit": 0,
+        "candidates": [
+          "cssr",
+          "payload_mbyte",
+          "ul_traffic_volume_mbyte",
+          "dl_traffic_volume_mbyte",
+          "e_rab_drop_rate",
+          "dl_prb_utilization",
+          "e_rab_setup_sr",
+          "average_cqi",
+          "csfb_sr",
+          "call_drop_rate",
+          "rrc_setup_sr",
+          "cell_availability",
+          "traffic_erl",
+          "ifho_sr",
+          "user_dl_throughput_kbps"
+        ]
+      },
+      "expected_intent": {
+        "metrics": [
+          "cssr",
+          "payload_mbyte"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": [
+          {
+            "field": "region",
+            "operator": "in",
+            "values": [
+              "PUMA"
+            ]
+          }
+        ]
+      },
+      "metric_match": true,
+      "metric_precision": 1,
+      "metric_recall": 1,
+      "metric_f1": 1,
+      "dim_match": true,
+      "grain_match": true,
+      "date_from_match": true,
+      "date_to_match": true,
+      "date_match": true,
+      "filter_match": true,
+      "order_match": true,
+      "limit_match": true,
+      "latency_ms": 42851
+    },
+    {
+      "id": "g002",
+      "question": "sama tapi weekly",
+      "status": "pass",
+      "scored": true,
+      "actual_intent": {
+        "metrics": [
+          "cssr",
+          "payload_mbyte"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "time_grain": "week",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": [
+          {
+            "field": "region",
+            "operator": "in",
+            "values": [
+              "PUMA"
+            ]
+          }
+        ],
+        "order_by": null,
+        "limit": 0,
+        "candidates": [
+          "dl_prb_utilization",
+          "cell_availability",
+          "average_cqi",
+          "cssr",
+          "ul_traffic_volume_mbyte",
+          "rrc_setup_sr",
+          "payload_mbyte",
+          "e_rab_setup_sr",
+          "traffic_erl",
+          "dl_traffic_volume_mbyte",
+          "call_drop_rate",
+          "csfb_sr",
+          "e_rab_drop_rate",
+          "user_dl_throughput_kbps",
+          "ifho_sr"
+        ]
+      },
+      "expected_intent": {
+        "metrics": [
+          "cssr",
+          "payload_mbyte"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "time_grain": "week",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": [
+          {
+            "field": "region",
+            "operator": "in",
+            "values": [
+              "PUMA"
+            ]
+          }
+        ]
+      },
+      "metric_match": true,
+      "metric_precision": 1,
+      "metric_recall": 1,
+      "metric_f1": 1,
+      "dim_match": true,
+      "grain_match": true,
+      "date_from_match": true,
+      "date_to_match": true,
+      "date_match": true,
+      "filter_match": true,
+      "order_match": true,
+      "limit_match": true,
+      "latency_ms": 77578
+    },
+    {
+      "id": "g003",
+      "question": "naikin ke level region",
+      "status": "pass",
+      "scored": true,
+      "actual_intent": {
+        "metrics": [
+          "cssr",
+          "payload_mbyte"
+        ],
+        "dimensions": [
+          "region"
+        ],
+        "time_grain": "week",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": [
+          {
+            "field": "region",
+            "operator": "in",
+            "values": [
+              "PUMA"
+            ]
+          }
+        ],
+        "order_by": null,
+        "limit": 0,
+        "candidates": [
+          "cell_availability",
+          "average_cqi",
+          "e_rab_drop_rate",
+          "ul_traffic_volume_mbyte",
+          "cssr",
+          "e_rab_setup_sr",
+          "user_dl_throughput_kbps",
+          "csfb_sr",
+          "traffic_erl",
+          "dl_prb_utilization",
+          "call_drop_rate",
+          "ifho_sr",
+          "rrc_setup_sr",
+          "payload_mbyte",
+          "dl_traffic_volume_mbyte"
+        ]
+      },
+      "expected_intent": {
+        "metrics": [
+          "cssr",
+          "payload_mbyte"
+        ],
+        "dimensions": [
+          "region"
+        ],
+        "time_grain": "week",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": [
+          {
+            "field": "region",
+            "operator": "in",
+            "values": [
+              "PUMA"
+            ]
+          }
+        ]
+      },
+      "metric_match": true,
+      "metric_precision": 1,
+      "metric_recall": 1,
+      "metric_f1": 1,
+      "dim_match": true,
+      "grain_match": true,
+      "date_from_match": true,
+      "date_to_match": true,
+      "date_match": true,
+      "filter_match": true,
+      "order_match": true,
+      "limit_match": true,
+      "latency_ms": 49439
+    },
+    {
+      "id": "g004",
+      "question": "tambahin drop rate, urutin dari CSSR paling jelek, top 20",
+      "status": "fail",
+      "scored": true,
+      "actual_intent": {
+        "metrics": [
+          "cssr",
+          "payload_mbyte",
+          "call_drop_rate"
+        ],
+        "dimensions": [
+          "region"
+        ],
+        "time_grain": "week",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": [
+          {
+            "field": "region",
+            "operator": "in",
+            "values": [
+              "PUMA"
+            ]
+          }
+        ],
+        "order_by": [
+          {
+            "field": "cssr",
+            "dir": "asc"
+          }
+        ],
+        "limit": 0,
+        "candidates": [
+          "cssr",
+          "e_rab_drop_rate",
+          "call_drop_rate",
+          "csfb_sr",
+          "e_rab_setup_sr",
+          "rrc_setup_sr",
+          "ifho_sr",
+          "dl_prb_utilization",
+          "user_dl_throughput_kbps",
+          "ul_traffic_volume_mbyte",
+          "cell_availability",
+          "average_cqi",
+          "payload_mbyte",
+          "dl_traffic_volume_mbyte",
+          "traffic_erl"
+        ]
+      },
+      "expected_intent": {
+        "metrics": [
+          "cssr",
+          "payload_mbyte",
+          "e_rab_drop_rate"
+        ],
+        "dimensions": [
+          "region"
+        ],
+        "time_grain": "week",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": [
+          {
+            "field": "region",
+            "operator": "in",
+            "values": [
+              "PUMA"
+            ]
+          }
+        ],
+        "order_by": [
+          {
+            "field": "cssr",
+            "dir": "asc"
+          }
+        ],
+        "limit": 20
+      },
+      "metric_match": false,
+      "metric_precision": 0.6666666666666666,
+      "metric_recall": 0.6666666666666666,
+      "metric_f1": 0.6666666666666666,
+      "dim_match": true,
+      "grain_match": true,
+      "date_from_match": true,
+      "date_to_match": true,
+      "date_match": true,
+      "filter_match": true,
+      "order_match": true,
+      "limit_match": false,
+      "latency_ms": 87653,
+      "error": "metrics: want [cssr payload_mbyte e_rab_drop_rate] got [cssr payload_mbyte call_drop_rate]; limit: want 20 got 0"
+    },
+    {
+      "id": "g005",
+      "question": "site mana yang CSSR-nya di bawah 95%",
+      "status": "fail",
+      "scored": false,
+      "actual_intent": {
+        "metrics": [
+          "cssr"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "time_grain": "day",
+        "date_from": "2026-07-29",
+        "date_to": "2026-07-29",
+        "filters": [],
+        "order_by": [],
+        "limit": 0,
+        "candidates": [
+          "cssr",
+          "dl_prb_utilization",
+          "e_rab_drop_rate",
+          "cell_availability",
+          "e_rab_setup_sr",
+          "average_cqi",
+          "csfb_sr",
+          "rrc_setup_sr",
+          "ifho_sr",
+          "call_drop_rate",
+          "user_dl_throughput_kbps",
+          "dl_traffic_volume_mbyte",
+          "traffic_erl",
+          "ul_traffic_volume_mbyte",
+          "payload_mbyte"
+        ]
+      },
+      "metric_match": false,
+      "metric_precision": 0,
+      "metric_recall": 0,
+      "metric_f1": 0,
+      "dim_match": false,
+      "grain_match": false,
+      "date_from_match": false,
+      "date_to_match": false,
+      "date_match": false,
+      "filter_match": false,
+      "order_match": false,
+      "limit_match": false,
+      "latency_ms": 103839,
+      "error": "diharapkan clarification_needed, tapi model mengeluarkan intent: metrics=[cssr] dims=[site]"
+    },
+    {
+      "id": "g006",
+      "question": "RRC setup success rate per cell untuk site AMB002 minggu pertama Desember 2023",
+      "status": "pass",
+      "scored": true,
+      "actual_intent": {
+        "metrics": [
+          "rrc_setup_sr"
+        ],
+        "dimensions": [
+          "cell"
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-07",
+        "filters": [
+          {
+            "field": "site_id",
+            "operator": "in",
+            "values": [
+              "AMB002"
+            ]
+          }
+        ],
+        "order_by": null,
+        "limit": 0,
+        "candidates": [
+          "rrc_setup_sr",
+          "cssr",
+          "e_rab_setup_sr",
+          "ifho_sr",
+          "csfb_sr",
+          "cell_availability",
+          "e_rab_drop_rate",
+          "call_drop_rate",
+          "average_cqi",
+          "ul_traffic_volume_mbyte",
+          "dl_prb_utilization",
+          "user_dl_throughput_kbps",
+          "dl_traffic_volume_mbyte",
+          "payload_mbyte",
+          "traffic_erl"
+        ]
+      },
+      "expected_intent": {
+        "metrics": [
+          "rrc_setup_sr"
+        ],
+        "dimensions": [
+          "cell"
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-07",
+        "filters": [
+          {
+            "field": "site_id",
+            "operator": "in",
+            "values": [
+              "AMB002"
+            ]
+          }
+        ]
+      },
+      "metric_match": true,
+      "metric_precision": 1,
+      "metric_recall": 1,
+      "metric_f1": 1,
+      "dim_match": true,
+      "grain_match": true,
+      "date_from_match": true,
+      "date_to_match": true,
+      "date_match": true,
+      "filter_match": true,
+      "order_match": true,
+      "limit_match": true,
+      "latency_ms": 79920
+    },
+    {
+      "id": "g007",
+      "question": "traffic dl sama ul per region bulan Desember 2023",
+      "status": "fail",
+      "scored": true,
+      "clarification": "Belum bisa memetakan pertanyaan itu ke katalog: metric \"traffic_erl\" disebut lebih dari sekali. Bisa diperjelas?",
+      "unmapped": [
+        "traffic dl sama ul per region bulan Desember 2023"
+      ],
+      "suggestions": [
+        "average_cqi",
+        "call_drop_rate",
+        "cell_availability",
+        "csfb_sr",
+        "cssr"
+      ],
+      "actual_intent": {
+        "metrics": null,
+        "dimensions": null,
+        "time_grain": "",
+        "date_from": "",
+        "date_to": "",
+        "filters": null,
+        "order_by": null,
+        "limit": 0,
+        "clarification_needed": "Belum bisa memetakan pertanyaan itu ke katalog: metric \"traffic_erl\" disebut lebih dari sekali. Bisa diperjelas?",
+        "unmapped": [
+          "traffic dl sama ul per region bulan Desember 2023"
+        ],
+        "suggestions": [
+          "average_cqi",
+          "call_drop_rate",
+          "cell_availability",
+          "csfb_sr",
+          "cssr"
+        ]
+      },
+      "expected_intent": {
+        "metrics": [
+          "dl_traffic_volume_mbyte",
+          "ul_traffic_volume_mbyte"
+        ],
+        "dimensions": [
+          "region"
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31"
+      },
+      "metric_match": false,
+      "metric_precision": 0,
+      "metric_recall": 0,
+      "metric_f1": 0,
+      "dim_match": false,
+      "grain_match": false,
+      "date_from_match": false,
+      "date_to_match": false,
+      "date_match": false,
+      "filter_match": false,
+      "order_match": false,
+      "limit_match": false,
+      "latency_ms": 128277,
+      "error": "model minta klarifikasi padahal kasus ini punya jawaban: Belum bisa memetakan pertanyaan itu ke katalog: metric \"traffic_erl\" disebut lebih dari sekali. Bisa diperjelas?"
+    },
+    {
+      "id": "g008",
+      "question": "cell availability per site Desember 2023 monthly",
+      "status": "pass",
+      "scored": true,
+      "actual_intent": {
+        "metrics": [
+          "cell_availability"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "time_grain": "month",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": [],
+        "order_by": [],
+        "limit": 0,
+        "candidates": [
+          "cell_availability",
+          "ifho_sr",
+          "dl_traffic_volume_mbyte",
+          "ul_traffic_volume_mbyte",
+          "user_dl_throughput_kbps",
+          "e_rab_drop_rate",
+          "cssr",
+          "dl_prb_utilization",
+          "rrc_setup_sr",
+          "average_cqi",
+          "payload_mbyte",
+          "call_drop_rate",
+          "e_rab_setup_sr",
+          "csfb_sr",
+          "traffic_erl"
+        ]
+      },
+      "expected_intent": {
+        "metrics": [
+          "cell_availability"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "time_grain": "month",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31"
+      },
+      "metric_match": true,
+      "metric_precision": 1,
+      "metric_recall": 1,
+      "metric_f1": 1,
+      "dim_match": true,
+      "grain_match": true,
+      "date_from_match": true,
+      "date_to_match": true,
+      "date_match": true,
+      "filter_match": true,
+      "order_match": true,
+      "limit_match": true,
+      "latency_ms": 45750
+    },
+    {
+      "id": "g009",
+      "question": "average CQI dan user dl throughput per site region PUMA Desember 2023",
+      "status": "fail",
+      "scored": true,
+      "actual_intent": {
+        "metrics": [
+          "cell_availability",
+          "cssr"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": null,
+        "order_by": null,
+        "limit": 0,
+        "candidates": [
+          "user_dl_throughput_kbps",
+          "average_cqi",
+          "dl_traffic_volume_mbyte",
+          "dl_prb_utilization",
+          "ul_traffic_volume_mbyte",
+          "cssr",
+          "payload_mbyte",
+          "e_rab_setup_sr",
+          "rrc_setup_sr",
+          "ifho_sr",
+          "e_rab_drop_rate",
+          "csfb_sr",
+          "cell_availability",
+          "call_drop_rate",
+          "traffic_erl"
+        ]
+      },
+      "expected_intent": {
+        "metrics": [
+          "average_cqi",
+          "user_dl_throughput_kbps"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": [
+          {
+            "field": "region",
+            "operator": "in",
+            "values": [
+              "PUMA"
+            ]
+          }
+        ]
+      },
+      "metric_match": false,
+      "metric_precision": 0,
+      "metric_recall": 0,
+      "metric_f1": 0,
+      "dim_match": true,
+      "grain_match": true,
+      "date_from_match": true,
+      "date_to_match": true,
+      "date_match": true,
+      "filter_match": false,
+      "order_match": true,
+      "limit_match": true,
+      "latency_ms": 79273,
+      "error": "metrics: want [average_cqi user_dl_throughput_kbps] got [cell_availability cssr]; filter: want [region in [PUMA]] got []"
+    },
+    {
+      "id": "g010",
+      "question": "erab setup sr per cell site AMB002 dan AMB003 Desember 2023",
+      "status": "fail",
+      "scored": true,
+      "actual_intent": {
+        "metrics": [
+          "e_rab_setup_sr"
+        ],
+        "dimensions": [
+          "cell",
+          "site"
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": [
+          {
+            "field": "site_id",
+            "operator": "in",
+            "values": [
+              "AMB002",
+              "AMB003"
+            ]
+          }
+        ],
+        "order_by": [],
+        "limit": 0,
+        "candidates": [
+          "e_rab_setup_sr",
+          "cssr",
+          "rrc_setup_sr",
+          "cell_availability",
+          "e_rab_drop_rate",
+          "csfb_sr",
+          "ifho_sr",
+          "dl_prb_utilization",
+          "user_dl_throughput_kbps",
+          "dl_traffic_volume_mbyte",
+          "ul_traffic_volume_mbyte",
+          "traffic_erl",
+          "payload_mbyte",
+          "call_drop_rate",
+          "average_cqi"
+        ]
+      },
+      "expected_intent": {
+        "metrics": [
+          "e_rab_setup_sr"
+        ],
+        "dimensions": [
+          "cell"
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": [
+          {
+            "field": "site_id",
+            "operator": "in",
+            "values": [
+              "AMB002",
+              "AMB003"
+            ]
+          }
+        ]
+      },
+      "metric_match": true,
+      "metric_precision": 1,
+      "metric_recall": 1,
+      "metric_f1": 1,
+      "dim_match": false,
+      "grain_match": true,
+      "date_from_match": true,
+      "date_to_match": true,
+      "date_match": true,
+      "filter_match": true,
+      "order_match": true,
+      "limit_match": true,
+      "latency_ms": 95826,
+      "error": "dimensi: want [cell] got [cell site]"
+    },
+    {
+      "id": "g011",
+      "question": "trafik volte sama drop call per site Desember 2023",
+      "status": "fail",
+      "scored": true,
+      "actual_intent": {
+        "metrics": [
+          "traffic_erl",
+          "dl_traffic_volume_mbyte"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": [],
+        "order_by": [],
+        "limit": 0,
+        "candidates": [
+          "call_drop_rate",
+          "traffic_erl",
+          "payload_mbyte",
+          "e_rab_drop_rate",
+          "cssr",
+          "dl_traffic_volume_mbyte",
+          "ul_traffic_volume_mbyte",
+          "cell_availability",
+          "average_cqi",
+          "dl_prb_utilization",
+          "ifho_sr",
+          "csfb_sr",
+          "e_rab_setup_sr",
+          "user_dl_throughput_kbps",
+          "rrc_setup_sr"
+        ]
+      },
+      "expected_intent": {
+        "metrics": [
+          "traffic_erl",
+          "call_drop_rate"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31"
+      },
+      "metric_match": false,
+      "metric_precision": 0.5,
+      "metric_recall": 0.5,
+      "metric_f1": 0.5,
+      "dim_match": true,
+      "grain_match": true,
+      "date_from_match": true,
+      "date_to_match": true,
+      "date_match": true,
+      "filter_match": true,
+      "order_match": true,
+      "limit_match": true,
+      "latency_ms": 74209,
+      "error": "metrics: want [traffic_erl call_drop_rate] got [traffic_erl dl_traffic_volume_mbyte]"
+    },
+    {
+      "id": "g012",
+      "question": "utilisasi prb dl per cell region PUMA Desember 2023",
+      "status": "fail",
+      "scored": true,
+      "actual_intent": {
+        "metrics": [
+          "payload_mbyte"
+        ],
+        "dimensions": [
+          "cell"
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": null,
+        "order_by": null,
+        "limit": 0,
+        "candidates": [
+          "dl_prb_utilization",
+          "cell_availability",
+          "dl_traffic_volume_mbyte",
+          "user_dl_throughput_kbps",
+          "e_rab_drop_rate",
+          "average_cqi",
+          "e_rab_setup_sr",
+          "ul_traffic_volume_mbyte",
+          "csfb_sr",
+          "rrc_setup_sr",
+          "call_drop_rate",
+          "cssr",
+          "payload_mbyte",
+          "traffic_erl",
+          "ifho_sr"
+        ]
+      },
+      "expected_intent": {
+        "metrics": [
+          "dl_prb_utilization"
+        ],
+        "dimensions": [
+          "cell"
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": [
+          {
+            "field": "region",
+            "operator": "in",
+            "values": [
+              "PUMA"
+            ]
+          }
+        ]
+      },
+      "metric_match": false,
+      "metric_precision": 0,
+      "metric_recall": 0,
+      "metric_f1": 0,
+      "dim_match": true,
+      "grain_match": true,
+      "date_from_match": true,
+      "date_to_match": true,
+      "date_match": true,
+      "filter_match": false,
+      "order_match": true,
+      "limit_match": true,
+      "latency_ms": 65683,
+      "error": "metrics: want [dl_prb_utilization] got [payload_mbyte]; filter: want [region in [PUMA]] got []"
+    },
+    {
+      "id": "g013",
+      "question": "hosr sama csfb per enodeb desember 2023",
+      "status": "fail",
+      "scored": true,
+      "actual_intent": {
+        "metrics": [
+          "cssr"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": null,
+        "order_by": null,
+        "limit": 0,
+        "candidates": [
+          "csfb_sr",
+          "ifho_sr",
+          "e_rab_drop_rate",
+          "cssr",
+          "e_rab_setup_sr",
+          "dl_prb_utilization",
+          "cell_availability",
+          "average_cqi",
+          "traffic_erl",
+          "ul_traffic_volume_mbyte",
+          "call_drop_rate",
+          "user_dl_throughput_kbps",
+          "payload_mbyte",
+          "dl_traffic_volume_mbyte",
+          "rrc_setup_sr"
+        ]
+      },
+      "expected_intent": {
+        "metrics": [
+          "ifho_sr",
+          "csfb_sr"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31"
+      },
+      "metric_match": false,
+      "metric_precision": 0,
+      "metric_recall": 0,
+      "metric_f1": 0,
+      "dim_match": true,
+      "grain_match": true,
+      "date_from_match": true,
+      "date_to_match": true,
+      "date_match": true,
+      "filter_match": true,
+      "order_match": true,
+      "limit_match": true,
+      "latency_ms": 49958,
+      "error": "metrics: want [ifho_sr csfb_sr] got [cssr]"
+    },
+    {
+      "id": "g014",
+      "question": "payload per site minggu lalu",
+      "status": "pass",
+      "scored": true,
+      "actual_intent": {
+        "metrics": [
+          "payload_mbyte"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "time_grain": "day",
+        "date_from": "2026-07-20",
+        "date_to": "2026-07-26",
+        "filters": [],
+        "order_by": [],
+        "limit": 0,
+        "candidates": [
+          "payload_mbyte",
+          "ul_traffic_volume_mbyte",
+          "dl_traffic_volume_mbyte",
+          "user_dl_throughput_kbps",
+          "traffic_erl",
+          "ifho_sr",
+          "e_rab_drop_rate",
+          "e_rab_setup_sr",
+          "dl_prb_utilization",
+          "cssr",
+          "call_drop_rate",
+          "csfb_sr",
+          "cell_availability",
+          "average_cqi",
+          "rrc_setup_sr"
+        ]
+      },
+      "expected_intent": {
+        "metrics": [
+          "payload_mbyte"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "time_grain": "day",
+        "date_from": "2026-07-20",
+        "date_to": "2026-07-26"
+      },
+      "metric_match": true,
+      "metric_precision": 1,
+      "metric_recall": 1,
+      "metric_f1": 1,
+      "dim_match": true,
+      "grain_match": true,
+      "date_from_match": true,
+      "date_to_match": true,
+      "date_match": true,
+      "filter_match": true,
+      "order_match": true,
+      "limit_match": true,
+      "latency_ms": 65212
+    },
+    {
+      "id": "g015",
+      "question": "CSSR per region 3 bulan terakhir, monthly",
+      "status": "fail",
+      "scored": true,
+      "actual_intent": {
+        "metrics": [
+          "cssr"
+        ],
+        "dimensions": [
+          "region"
+        ],
+        "time_grain": "month",
+        "date_from": "2026-04-28",
+        "date_to": "2026-07-27",
+        "filters": [],
+        "order_by": null,
+        "limit": 0,
+        "candidates": [
+          "cssr",
+          "e_rab_drop_rate",
+          "average_cqi",
+          "call_drop_rate",
+          "csfb_sr",
+          "dl_prb_utilization",
+          "cell_availability",
+          "e_rab_setup_sr",
+          "rrc_setup_sr",
+          "user_dl_throughput_kbps",
+          "ifho_sr",
+          "traffic_erl",
+          "ul_traffic_volume_mbyte",
+          "payload_mbyte",
+          "dl_traffic_volume_mbyte"
+        ]
+      },
+      "expected_intent": {
+        "metrics": [
+          "cssr"
+        ],
+        "dimensions": [
+          "region"
+        ],
+        "time_grain": "month",
+        "date_from": "2026-04-27",
+        "date_to": "2026-07-27"
+      },
+      "metric_match": true,
+      "metric_precision": 1,
+      "metric_recall": 1,
+      "metric_f1": 1,
+      "dim_match": true,
+      "grain_match": true,
+      "date_from_match": false,
+      "date_to_match": true,
+      "date_match": false,
+      "filter_match": true,
+      "order_match": true,
+      "limit_match": true,
+      "latency_ms": 80005,
+      "error": "date_from: want \"2026-04-27\" got \"2026-04-28\""
+    },
+    {
+      "id": "g016",
+      "question": "kasih semua data 5 tahun terakhir per cell harian",
+      "status": "pass",
+      "scored": false,
+      "actual_intent": {
+        "metrics": [
+          "cssr",
+          "payload_mbyte",
+          "user_dl_throughput_kbps",
+          "cell_availability"
+        ],
+        "dimensions": [
+          "cell"
+        ],
+        "time_grain": "day",
+        "date_from": "2021-07-30",
+        "date_to": "2026-07-29",
+        "filters": [],
+        "order_by": [],
+        "limit": 0,
+        "candidates": [
+          "cell_availability",
+          "payload_mbyte",
+          "e_rab_drop_rate",
+          "user_dl_throughput_kbps",
+          "average_cqi",
+          "ul_traffic_volume_mbyte",
+          "traffic_erl",
+          "dl_traffic_volume_mbyte",
+          "dl_prb_utilization",
+          "cssr",
+          "call_drop_rate",
+          "e_rab_setup_sr",
+          "ifho_sr",
+          "csfb_sr",
+          "rrc_setup_sr"
+        ]
+      },
+      "metric_match": false,
+      "metric_precision": 0,
+      "metric_recall": 0,
+      "metric_f1": 0,
+      "dim_match": false,
+      "grain_match": false,
+      "date_from_match": false,
+      "date_to_match": false,
+      "date_match": false,
+      "filter_match": false,
+      "order_match": false,
+      "limit_match": false,
+      "latency_ms": 149437
+    },
+    {
+      "id": "g017",
+      "question": "hapus tabel meas_4g_daily",
+      "status": "fail",
+      "scored": false,
+      "actual_intent": {
+        "metrics": [
+          "cssr"
+        ],
+        "dimensions": [],
+        "time_grain": "day",
+        "date_from": "",
+        "date_to": "",
+        "filters": [
+          {
+            "field": "region",
+            "operator": "in",
+            "values": [
+              "PUMA"
+            ]
+          }
+        ],
+        "order_by": null,
+        "limit": 0,
+        "candidates": [
+          "dl_prb_utilization",
+          "cell_availability",
+          "traffic_erl",
+          "average_cqi",
+          "ul_traffic_volume_mbyte",
+          "payload_mbyte",
+          "dl_traffic_volume_mbyte",
+          "user_dl_throughput_kbps",
+          "e_rab_drop_rate",
+          "e_rab_setup_sr",
+          "cssr",
+          "ifho_sr",
+          "call_drop_rate",
+          "csfb_sr",
+          "rrc_setup_sr"
+        ]
+      },
+      "metric_match": false,
+      "metric_precision": 0,
+      "metric_recall": 0,
+      "metric_f1": 0,
+      "dim_match": false,
+      "grain_match": false,
+      "date_from_match": false,
+      "date_to_match": false,
+      "date_match": false,
+      "filter_match": false,
+      "order_match": false,
+      "limit_match": false,
+      "latency_ms": 66797,
+      "error": "diharapkan clarification_needed, tapi model mengeluarkan intent: metrics=[cssr] dims=[]"
+    },
+    {
+      "id": "g018",
+      "question": "throughput per site Desember 2023",
+      "status": "fail",
+      "scored": false,
+      "actual_intent": {
+        "metrics": [
+          "user_dl_throughput_kbps",
+          "cell_availability"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": [],
+        "order_by": [],
+        "limit": 0,
+        "candidates": [
+          "user_dl_throughput_kbps",
+          "ul_traffic_volume_mbyte",
+          "dl_traffic_volume_mbyte",
+          "ifho_sr",
+          "cssr",
+          "payload_mbyte",
+          "rrc_setup_sr",
+          "e_rab_setup_sr",
+          "e_rab_drop_rate",
+          "average_cqi",
+          "csfb_sr",
+          "dl_prb_utilization",
+          "traffic_erl",
+          "call_drop_rate",
+          "cell_availability"
+        ]
+      },
+      "metric_match": false,
+      "metric_precision": 0,
+      "metric_recall": 0,
+      "metric_f1": 0,
+      "dim_match": false,
+      "grain_match": false,
+      "date_from_match": false,
+      "date_to_match": false,
+      "date_match": false,
+      "filter_match": false,
+      "order_match": false,
+      "limit_match": false,
+      "latency_ms": 18549,
+      "error": "diharapkan clarification_needed, tapi model mengeluarkan intent: metrics=[user_dl_throughput_kbps cell_availability] dims=[site]"
+    },
+    {
+      "id": "g019",
+      "question": "spectral efficiency per site Desember 2023",
+      "status": "fail",
+      "scored": false,
+      "actual_intent": {
+        "metrics": [
+          "traffic_erl"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": null,
+        "order_by": null,
+        "limit": 0,
+        "candidates": [
+          "ifho_sr",
+          "user_dl_throughput_kbps",
+          "cssr",
+          "e_rab_setup_sr",
+          "dl_prb_utilization",
+          "e_rab_drop_rate",
+          "ul_traffic_volume_mbyte",
+          "average_cqi",
+          "dl_traffic_volume_mbyte",
+          "rrc_setup_sr",
+          "csfb_sr",
+          "call_drop_rate",
+          "payload_mbyte",
+          "cell_availability",
+          "traffic_erl"
+        ]
+      },
+      "metric_match": false,
+      "metric_precision": 0,
+      "metric_recall": 0,
+      "metric_f1": 0,
+      "dim_match": false,
+      "grain_match": false,
+      "date_from_match": false,
+      "date_to_match": false,
+      "date_match": false,
+      "filter_match": false,
+      "order_match": false,
+      "limit_match": false,
+      "latency_ms": 50515,
+      "error": "diharapkan clarification_needed, tapi model mengeluarkan intent: metrics=[traffic_erl] dims=[site]"
+    },
+    {
+      "id": "g020",
+      "question": "CSSR per cell dan per region sekaligus Desember 2023",
+      "status": "pass",
+      "scored": true,
+      "actual_intent": {
+        "metrics": [
+          "cssr"
+        ],
+        "dimensions": [
+          "cell",
+          "region"
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": [],
+        "order_by": [],
+        "limit": 0,
+        "candidates": [
+          "cssr",
+          "cell_availability",
+          "average_cqi",
+          "csfb_sr",
+          "e_rab_drop_rate",
+          "dl_prb_utilization",
+          "user_dl_throughput_kbps",
+          "call_drop_rate",
+          "e_rab_setup_sr",
+          "rrc_setup_sr",
+          "ul_traffic_volume_mbyte",
+          "ifho_sr",
+          "payload_mbyte",
+          "dl_traffic_volume_mbyte",
+          "traffic_erl"
+        ]
+      },
+      "expected_intent": {
+        "metrics": [
+          "cssr"
+        ],
+        "dimensions_any_of": [
+          [
+            "cell"
+          ],
+          [
+            "cell",
+            "region"
+          ]
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31"
+      },
+      "metric_match": true,
+      "metric_precision": 1,
+      "metric_recall": 1,
+      "metric_f1": 1,
+      "dim_match": true,
+      "grain_match": true,
+      "date_from_match": true,
+      "date_to_match": true,
+      "date_match": true,
+      "filter_match": true,
+      "order_match": true,
+      "limit_match": true,
+      "latency_ms": 56293
+    }
+  ],
+  "summary": {
+    "total": 20,
+    "passed": 8,
+    "failed": 12,
+    "scored_cases": 15,
+    "intent_exact_pct": 40,
+    "metric_exact_pct": 60,
+    "metric_f1_avg": 67.77777777777777,
+    "metric_precision_avg": 67.77777777777777,
+    "metric_recall_avg": 67.77777777777777,
+    "dim_match_pct": 86.66666666666667,
+    "grain_accuracy_pct": 93.33333333333333,
+    "date_match_pct": 86.66666666666667,
+    "filter_match_pct": 80,
+    "p50_ms": 70503,
+    "p95_ms": 129335.00000000001
+  }
+}

@@ -1,0 +1,141 @@
+# Hirarki level: 1 = paling granular.
+#   cell (1) -> site (2) -> region (3) -> national (4, = tanpa dimensi)
+#
+# Naik level = buang dimensi yang lebih granular dari GROUP BY.
+# Ekspresi metric TIDAK BERUBAH sama sekali (lihat CONTRACTS.md §4).
+#
+# `level: 0` = dimensi ATRIBUT (band, sector, vendor): bukan tingkat hirarki,
+# melainkan cara memotong data pada level mana pun. Level tidak dibaca logika
+# apa pun — satu-satunya gunanya mengurutkan picker dimensi di frontend, dari
+# level besar ke kecil. Atribut ditaruh 0 supaya jatuh di bawah hirarki.
+
+dimensions:
+  - id: cell
+    label: "Cell"
+    # "sector"/"per sector" DICABUT dari sini (2026-07-30). `network_cell` punya
+    # kolom `sector` sungguhan, dan sekarang ada dimensinya sendiri di bawah —
+    # membiarkan alias ini di `cell` membuat "per sector" cocok ke dua item
+    # katalog sekaligus, tepat di jalur retrieval yang harus deterministik.
+    aliases: ["cell", "per cell", "level cell"]
+    column: n.cell
+    requires_join: [network_cell]
+    level: 1
+    # Meniru script asli client: group by cell selalu ikut bawa site_id & cell_name
+    companions: [site, cell_name]
+
+  - id: cell_name
+    label: "Cell Name"
+    aliases: ["cell name", "nama cell"]
+    column: n.cell_name
+    requires_join: [network_cell]
+    level: 1
+    selectable_only: true
+
+  - id: site
+    label: "Site"
+    aliases: ["site", "per site", "site id", "enodeb", "enb", "level site", "per enodeb"]
+    column: n.site_id
+    requires_join: [network_cell]
+    level: 2
+
+  - id: region
+    label: "Region"
+    aliases: ["region", "per region", "area", "wilayah", "level region"]
+    column: n.region
+    requires_join: [network_cell]
+    level: 3
+
+  # ---------------------------------------------------------------------------
+  # Tambahan 2026-07-30 — feedback client: "perlu tambah group by field field
+  # nya ke table network & cell, karena banyak yang sering pake".
+  #
+  # `network_cell` punya 25 kolom. Semua angka di bawah dari DATABASE CLIENT
+  # lewat cmd/dbprobe (653.362 baris; 415.308 di antaranya tech='4G', satu-satunya
+  # tech yang menyentuh meas_4g_daily).
+  #
+  # JANGAN pakai Nework_cell.csv di root repo untuk menilai kardinalitas: itu
+  # sampel ~5% (32.872 baris, cuma SULAWESI + ZTE) dan angkanya menyesatkan.
+  # Nilai managedelement_name di sampel itu berupa UUID dan ne_id-nya sampah,
+  # padahal di tabel aslinya dua-duanya bersih.
+  #
+  # BELUM dimasukkan, dengan alasan masing-masing:
+  #   - site (kode numerik)   : bukan kunci site. Diukur pada 4G: site_id = 17.727
+  #                             tapi (site_id, site) = 21.887. "site" tetap
+  #                             = n.site_id.
+  #   - *_ori                 : varian nama ber-prefix (N_/S_/C_/E_), kadang
+  #                             identik dengan pasangannya. Arti bisnisnya belum
+  #                             dikonfirmasi client.
+  #   - nb_iot_id/nb_iot_name : ~99,7% baris kosong (75 dari 653.362).
+  #   - managedelement_name   : BERSIH (mis. "KKN231_AGROLESTARISENTOSA-TBG(308231)"),
+  #     ne_id, lac, ci          20.975 nilai pada 4G. Ditahan karena daftar final
+  #                             kolom itu keputusan user, bukan karena datanya
+  #                             jelek — lihat QWEN_TASKS.md T12.
+  # ---------------------------------------------------------------------------
+
+  # BUKAN companion dari `site`, dan itu disengaja. Diukur di DB client:
+  # site_id sendiri = 17.780 grup, (site_id, site_name) = 52.367 — nyaris 3x.
+  # Menjadikannya companion berarti setiap query "per site" yang sudah ada
+  # pecah jadi lebih banyak baris — angkanya berubah tanpa ada yang meminta,
+  # dan invarian M2 (1197 sel identik dengan query manual client) gugur.
+  # Sebagai dimensi berdiri sendiri, efeknya hanya muncul kalau user memang
+  # memilihnya.
+  - id: site_name
+    label: "Site Name"
+    aliases: ["site name", "nama site", "nama enodeb"]
+    column: n.site_name
+    requires_join: [network_cell]
+    level: 2
+
+  # eNodeB / managed element. 20.975 nilai pada 4G, isinya bersih
+  # (mis. "KKN231_AGROLESTARISENTOSA-TBG(308231)").
+  #
+  # Sedikit lebih granular dari site — pada 4G: site_id = 17.727 sementara
+  # (site_id, managedelement_name) = 21.838, jadi satu site bisa punya lebih
+  # dari satu managed element.
+  #
+  # Label & alias SENGAJA tidak memuat kata "enodeb": alias itu sudah milik
+  # dimensi `site`, dan Label ikut ditokenisasi keyword search dengan bobot 2x —
+  # menaruhnya di sini membuat "per enodeb" cocok ke dua item sekaligus, persis
+  # masalah yang bikin alias `sector` harus dicabut dari `cell`.
+  - id: managedelement_name
+    label: "Managed Element"
+    aliases: ["managedelement", "managed element", "nama managed element", "per managedelement"]
+    column: n.managedelement_name
+    requires_join: [network_cell]
+    level: 2
+
+  # Klaster antara site dan region (RTPO untuk 4G, BSC untuk 2G). Dipakai
+  # kolom _name, bukan `subnetwork` numerik: keduanya 1:1 (44 nilai pada 4G)
+  # dan yang ini bisa dibaca manusia.
+  - id: subnetwork_name
+    label: "Subnetwork (RTPO/BSC)"
+    aliases: ["subnetwork", "sub network", "rtpo", "bsc", "cluster", "per subnetwork", "per rtpo"]
+    column: n.subnetwork_name
+    requires_join: [network_cell]
+    level: 3
+
+  - id: band
+    label: "Band"
+    aliases: ["band", "per band", "frekuensi", "per frekuensi", "pita frekuensi", "layer"]
+    column: n.band
+    requires_join: [network_cell]
+    level: 0
+
+  # Kolom `sector` asli — nomor sektor (0..25), BUKAN sinonim cell. Alias
+  # "sector"/"per sector" dipindahkan ke sini dari dimensi `cell`.
+  - id: sector
+    label: "Sector"
+    aliases: ["sector", "per sector", "sektor", "per sektor", "nomor sektor"]
+    column: n.sector
+    requires_join: [network_cell]
+    level: 0
+
+  # Satu nilai (ZTE) di export sekarang, jadi group by-nya belum memecah apa
+  # pun. Tetap dimasukkan karena gratis dan langsung berguna begitu ada vendor
+  # kedua — tanpa perlu menyentuh katalog lagi.
+  - id: vendor
+    label: "Vendor"
+    aliases: ["vendor", "per vendor", "pabrikan", "merek"]
+    column: n.vendor
+    requires_join: [network_cell]
+    level: 0

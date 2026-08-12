@@ -1,0 +1,70 @@
+# Semua ekspresi di file ini disalin verbatim dari script SQL asli client.
+# Nama kolom TIDAK BOLEH "dirapikan" — typo di nama kolom sumber adalah nama
+# kolom yang sah di database.
+
+metrics:
+  - id: cssr
+    family: accessibility
+    label: "CSSR (Call Setup Success Rate)"
+    aliases: ["cssr", "call setup success rate", "success rate call setup",
+              "setup success rate", "csr", "call setup sr"]
+    category: accessibility
+    table: meas_4g_daily
+    kind: ratio
+    unit: percent
+    numerator:
+      op: product
+      terms:
+        - num_rrc_setup_sr
+        - num_e_rab_setup_sr
+        - s1_signal_connection_est_sr_num
+    denominator:
+      op: product
+      terms:
+        - denum_rrc_setup_sr
+        - denum_e_rab_setup_sr
+        - s1_signal_connection_est_sr_denum
+    expose_parts: true
+    higher_is_better: true
+    notes: >
+      Produk tiga rasio: RRC setup x E-RAB setup x S1 signaling.
+      Inilah kenapa naik level WAJIB recompute dari num/denum — mengalikan
+      tiga rasio yang sudah di-average menghasilkan angka yang ngawur.
+
+  - id: rrc_setup_sr
+    label: "RRC Setup Success Rate"
+    # Alias "rrc" TELANJANG DIBUANG 2026-08-03.
+    #
+    # Kata "rrc" muncul di TIGA KPI yang berbeda jauh — rrc_setup_sr (rasio
+    # keberhasilan), max_rrc_user dan mean_rrc_user (cacah user). Sebagai alias
+    # satu kata, ia menarik semua pertanyaan ber-"rrc" ke metric ini.
+    #
+    # Terukur: "query kan payload, sum(rrc_user), ... 4g" dijawab dengan
+    # rrc_setup_sr — user minta JUMLAH USER, dapat PERSENTASE SUKSES. Dua hal
+    # yang tidak berhubungan, dan tidak ada di layar yang menandakan kekeliruan.
+    #
+    # Semua bentuk yang benar-benar menunjuk KPI ini tetap ada di bawah.
+    aliases: ["rrc setup sr", "rrc sr", "rrc success rate", "rrc setup",
+              "rrc setup success rate", "rrc connection setup success rate"]
+    category: accessibility
+    table: meas_4g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_rrc_setup_sr] }
+    denominator: { op: sum, terms: [denum_rrc_setup_sr] }
+    expose_parts: true
+    higher_is_better: true
+
+  - id: e_rab_setup_sr
+    label: "E-RAB Setup Success Rate"
+    aliases: ["e-rab setup sr", "erab setup sr", "e rab setup success rate",
+              "erab sr", "erab setup", "e-rab sr",
+              "erab_setup_success_rate", "erab setup success rate"]
+    category: accessibility
+    table: meas_4g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_e_rab_setup_sr] }
+    denominator: { op: sum, terms: [denum_e_rab_setup_sr] }
+    expose_parts: true
+    higher_is_better: true

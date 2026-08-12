@@ -1,0 +1,30 @@
+# docker-compose.yml — Environment development untuk KPI SQL AI PoC.
+#
+# Prod: vLLM di server client, bukan di container ini.
+# LM Studio jalan di host machine (dev laptop), bukan container.
+
+services:
+  # Database APLIKASI: audit log, sesi chat, user/SSO.
+  # BUKAN database KPI client — yang itu di luar compose ini, read-only,
+  # dan dikonfigurasi lewat DATABASE_DSN.
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: kpi_sql_ai
+      POSTGRES_USER: ai_user
+      POSTGRES_PASSWORD: ai_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # HANYA initdb/app. Skrip di initdb/client dijalankan DBA client di
+      # database MEREKA, bukan di sini.
+      - ./initdb/app:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ai_user -d kpi_sql_ai"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  pgdata:

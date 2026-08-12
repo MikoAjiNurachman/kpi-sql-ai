@@ -1,0 +1,311 @@
+# KPI 2G / GSM — tabel fakta public.meas_2g_daily
+#
+# Ditambahkan 2026-07-30 atas permintaan user.
+#
+# SEMUA nama kolom di file ini disalin VERBATIM dari information_schema, dan
+# setiap pasangan num/denum sudah dieksekusi ke DB client untuk memastikan
+# kolomnya ada DAN terisi. Jangan "merapikan" nama apa pun.
+#
+# Sufiks `_2g` pada ID itu disengaja: satu query hanya boleh menyentuh satu
+# tabel fakta, jadi batas itu harus kelihatan dari nama metric-nya.
+#
+# Semua rasio di bawah menghasilkan PECAHAN (diukur di DB, bukan diasumsikan):
+#   tch_availability 0.975 · sdsr 0.978 · hosr 0.966 · tch_drop 0.0058
+#   tch_block 0.00019 · radio_utilization 0.0348 · dl_qual 0.987
+#   tch_assignment_sr 0.9985
+# Jadi `unit: percent` benar — lapisan tampilan yang mengalikan 100.
+
+metrics:
+  # --- Availability ---------------------------------------------------------
+  - id: tch_availability_2g
+    family: availability
+    label: "TCH Availability (2G)"
+    aliases: ["tch availability", "availability 2g", "tch avail", "ketersediaan tch",
+              "availability gsm", "tch availability 2g",
+              "tch_availability"]
+    category: availability
+    table: meas_2g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_tch_availability] }
+    denominator: { op: sum, terms: [denum_tch_availability] }
+    expose_parts: true
+    higher_is_better: true
+    notes: "Padanan 2G dari cell_availability di 4G."
+
+  # --- Accessibility --------------------------------------------------------
+  - id: sdsr_2g
+    label: "SDCCH Success Rate (2G)"
+    aliases: ["sdsr", "sdcch success rate", "sd success rate", "sdcch sr",
+              "sdsr 2g", "sd sr"]
+    category: accessibility
+    table: meas_2g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_sdsr] }
+    denominator: { op: sum, terms: [denum_sdsr] }
+    expose_parts: true
+    higher_is_better: true
+
+  - id: tch_assignment_sr_2g
+    label: "TCH Assignment Success Rate (2G)"
+    aliases: ["tch assignment sr", "tch assignment success rate", "tch asgn sr",
+              "assignment success rate 2g", "tch assignment"]
+    category: accessibility
+    table: meas_2g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [tch_assignment_sr_num] }
+    denominator: { op: sum, terms: [tch_assignment_sr_denum] }
+    expose_parts: true
+    higher_is_better: true
+
+  - id: sd_to_tch_sr_2g
+    label: "SD to TCH Success Rate (2G)"
+    aliases: ["sd to tch", "sd to tch success rate", "sdcch to tch",
+              "sd to tch sr"]
+    category: accessibility
+    table: meas_2g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [sd_to_tch_success_rate_num] }
+    denominator: { op: sum, terms: [sd_to_tch_success_rate_denum] }
+    expose_parts: true
+    higher_is_better: true
+
+  # --- Retainability --------------------------------------------------------
+  - id: tch_drop_rate_2g
+    family: drop_rate
+    label: "TCH Drop Rate (2G)"
+    aliases: ["tch drop", "tch drop rate", "drop call 2g", "drop rate 2g",
+              "tch drop call rate", "dcr 2g",
+              "tch_drop"]
+    category: retainability
+    table: meas_2g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_tch_drop] }
+    denominator: { op: sum, terms: [denum_tch_drop] }
+    expose_parts: true
+    higher_is_better: false
+
+  - id: sdcch_drop_rate_2g
+    label: "SDCCH Drop Rate (2G)"
+    aliases: ["sdcch drop", "sdcch drop rate", "sdcch drop call rate"]
+    category: retainability
+    table: meas_2g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [sdcch_drop_call_sr_num] }
+    denominator: { op: sum, terms: [sdcch_drop_call_sr_denum] }
+    expose_parts: true
+    higher_is_better: false
+
+  # --- Mobility -------------------------------------------------------------
+  # CATATAN ALIAS: "hosr" dan "handover sr" TIDAK bisa dipakai di sini — dua-duanya
+  # sudah diklaim metric 4G `ifho_sr` (inter-frequency handover), dan loader
+  # menolak alias kembar antar metric. Mengambilnya dari `ifho_sr` berarti
+  # mengubah perilaku retrieval metric yang sudah masuk gold set, jadi yang di
+  # sini dibuat berkualifikasi tech.
+  #
+  # Konsekuensi yang HARUS diketahui: pertanyaan "hosr per site" tanpa menyebut
+  # tech akan mengarah ke ifho_sr (4G), bukan ke sini. Lihat catatan di
+  # docs/SESSION_2026-07-30.md.
+  - id: hosr_2g
+    family: handover_sr
+    label: "Handover Success Rate (2G)"
+    # "hosr" telanjang SENGAJA TIDAK dipakai di sini walaupun itu nama kolom
+    # di sample_query_2g.sql: alias yang sama sudah dipegang ifho_sr (4G), dan
+    # loader menolak alias ambigu. Pertanyaan "hosr" tanpa penanda teknologi
+    # memang tidak bisa diputuskan — biarkan retrieval yang menimbang, jangan
+    # dipaksa lewat alias.
+    aliases: ["hosr 2g", "handover success rate 2g", "ho success rate 2g",
+              "handover sr 2g", "ho sr 2g", "handover success rate gsm",
+              "hosr gsm"]
+    category: mobility
+    table: meas_2g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_hosr] }
+    denominator: { op: sum, terms: [denum_hosr] }
+    expose_parts: true
+    higher_is_better: true
+
+  # --- Utilization / congestion ---------------------------------------------
+  # PERHATIAN: denominatornya `denum_tch_blok`, BUKAN `denum_tch_block`. Itu typo
+  # di skema client dan merupakan nama kolom yang SAH. Sudah dieksekusi ke DB
+  # untuk memastikan. Jangan diperbaiki.
+  - id: tch_blocking_2g
+    label: "TCH Blocking (2G)"
+    aliases: ["tch blocking", "tch block", "blocking 2g", "tch congestion",
+              "congestion 2g", "tch blocking rate",
+              "tch_block"]
+    category: utilization
+    table: meas_2g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_tch_block] }
+    denominator: { op: sum, terms: [denum_tch_blok] }
+    expose_parts: true
+    higher_is_better: false
+
+  - id: sdcch_blocking_2g
+    label: "SDCCH Blocking (2G)"
+    aliases: ["sdcch blocking", "sdcch block", "sdcch congestion",
+              "sdcch_block"]
+    category: utilization
+    table: meas_2g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_sdcch_block] }
+    denominator: { op: sum, terms: [denum_sdcch_block] }
+    expose_parts: true
+    higher_is_better: false
+
+  - id: radio_utilization_2g
+    label: "Radio Utilization (2G)"
+    aliases: ["radio utilization", "utilisasi radio", "radio util",
+              "utilization 2g",
+              "radio_utilization"]
+    category: utilization
+    table: meas_2g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [radio_utilization_num] }
+    denominator: { op: sum, terms: [radio_utilization_denum] }
+    expose_parts: true
+    higher_is_better: false
+
+  # --- Quality --------------------------------------------------------------
+  - id: dl_quality_2g
+    label: "DL Quality 0-5 (2G)"
+    aliases: ["dl quality", "downlink quality", "kualitas downlink 2g",
+              "dl qual", "rxqual dl",
+              "dl_qual_0_5", "dl qual 0 5", "dl quality 0-5"]
+    category: quality
+    table: meas_2g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_dl_qual_0_5] }
+    denominator: { op: sum, terms: [denum_dl_qual_0_5] }
+    expose_parts: true
+    higher_is_better: true
+
+  - id: ul_quality_2g
+    label: "UL Quality 0-5 (2G)"
+    aliases: ["ul quality", "uplink quality", "kualitas uplink 2g",
+              "ul qual", "rxqual ul",
+              "ul_qual_0_5", "ul qual 0 5", "ul quality 0-5"]
+    category: quality
+    table: meas_2g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_ul_qual_0_5] }
+    denominator: { op: sum, terms: [denum_ul_qual_0_5] }
+    expose_parts: true
+    higher_is_better: true
+
+  - id: icm_interference_2g
+    label: "ICM Interference (2G)"
+    aliases: ["icm", "icm interference", "interference 2g", "interferensi"]
+    category: quality
+    table: meas_2g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_icm_interference] }
+    denominator: { op: sum, terms: [denum_icm_interference] }
+    expose_parts: true
+    higher_is_better: false
+
+  # --- Packet switched (GPRS/EDGE) -----------------------------------------
+  - id: tbf_completion_sr_2g
+    label: "TBF Completion Success Rate (2G)"
+    aliases: ["tbf completion", "tbf comp sr", "tbf completion success rate",
+              "tbf sr",
+              "tbf_comp_sr"]
+    category: accessibility
+    table: meas_2g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_tbf_comp_sr] }
+    denominator: { op: sum, terms: [denum_tbf_comp_sr] }
+    expose_parts: true
+    higher_is_better: true
+
+  - id: tbf_dl_est_sr_2g
+    label: "TBF DL Establishment SR (2G)"
+    aliases: ["tbf dl est sr", "tbf dl establishment", "tbf dl",
+              "tbf_dl_est_sr"]
+    category: accessibility
+    table: meas_2g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_tbf_dl_est_sr] }
+    denominator: { op: sum, terms: [denum_tbf_dl_est_sr] }
+    expose_parts: true
+    higher_is_better: true
+
+  - id: tbf_ul_est_sr_2g
+    label: "TBF UL Establishment SR (2G)"
+    aliases: ["tbf ul est sr", "tbf ul establishment", "tbf ul",
+              "tbf_ul_est_sr"]
+    category: accessibility
+    table: meas_2g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_tbf_ul_est_sr] }
+    denominator: { op: sum, terms: [denum_tbf_ul_est_sr] }
+    expose_parts: true
+    higher_is_better: true
+
+  # --- Traffic --------------------------------------------------------------
+  - id: tch_traffic_erl_2g
+    label: "TCH Traffic (Erlang, 2G)"
+    aliases: ["tch traffic", "traffic erlang 2g", "trafik 2g", "erlang 2g",
+              "tch erlang", "voice traffic 2g",
+              "tch_traffic_erlang", "tch traffic erlang"]
+    category: traffic
+    table: meas_2g_daily
+    kind: counter
+    agg: sum
+    column: tch_traffic_erlang
+    unit: erlang
+    higher_is_better: true
+
+  - id: sdcch_traffic_erl_2g
+    label: "SDCCH Traffic (Erlang, 2G)"
+    aliases: ["sdcch traffic", "sdcch erlang",
+              "sdcch_traffic_erlang", "sdcch traffic erlang"]
+    category: traffic
+    table: meas_2g_daily
+    kind: counter
+    agg: sum
+    column: sdcch_traffic_erlang
+    unit: erlang
+
+  - id: payload_mbyte_2g
+    family: payload
+    label: "Payload (MByte, 2G)"
+    aliases: ["payload 2g", "payload gprs", "data volume 2g", "payload mbyte 2g",
+              "volume data 2g"]
+    category: traffic
+    table: meas_2g_daily
+    kind: counter
+    agg: sum
+    column: payload_mbyte
+    unit: mbyte
+    higher_is_better: true
+    notes: >
+      Kolomnya bernama sama dengan yang di meas_4g_daily (`payload_mbyte`), tapi
+      ini tabel yang berbeda — karena itu ID-nya harus dibedakan.
+
+  - id: number_of_trx_2g
+    label: "Number of TRX (2G)"
+    aliases: ["number of trx", "jumlah trx", "trx", "trx count",
+              "number_of_trxs", "number of trxs"]
+    category: utilization
+    table: meas_2g_daily
+    kind: counter
+    agg: sum
+    column: number_of_trx
+    unit: count

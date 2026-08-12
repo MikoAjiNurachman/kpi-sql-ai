@@ -1,0 +1,42 @@
+metrics:
+  - id: dl_prb_utilization
+    family: dl_prb_utilization
+    label: "DL PRB Utilization"
+    aliases: ["dl prb utilization", "prb dl", "prb utilization dl",
+              "utilisasi prb dl", "dl prb util", "prb usage dl"]
+    category: utilization
+    table: meas_4g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_dl_prb_utilization_percent] }
+    denominator: { op: sum, terms: [denum_dl_prb_utilization_percent] }
+    higher_is_better: false
+    notes: >
+      Bukan "makin kecil makin baik" secara absolut — ini indikator kapasitas.
+      higher_is_better=false dipakai supaya sorting "terburuk" mengambil yang
+      paling tinggi (paling congested).
+
+  # Sebelumnya TIDAK ADA di katalog padahal kolomnya tersedia di
+  # testdata/sample_query.sql baris 47. Akibatnya pertanyaan "ul prb 4g"
+  # tidak punya kandidat 4G sama sekali, retrieval melompat ke
+  # ul_prb_utilization_5g, dan union gate memblokir seluruh permintaan.
+  #
+  # JANGAN pernah menjadikan ini alias dari dl_prb_utilization. Uplink dan
+  # downlink adalah arah yang berbeda; menyamakannya berarti menjawab
+  # pertanyaan UL dengan angka DL tanpa ada yang tahu.
+  - id: ul_prb_utilization
+    family: ul_prb_utilization
+    label: "UL PRB Utilization"
+    aliases: ["ul prb utilization", "prb ul", "prb utilization ul",
+              "utilisasi prb ul", "ul prb util", "prb usage ul",
+              "uplink prb utilization", "prb uplink"]
+    category: utilization
+    table: meas_4g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_ul_prb_utilization_percent] }
+    denominator: { op: sum, terms: [denum_ul_prb_utilization_percent] }
+    higher_is_better: false
+    notes: >
+      Sama seperti dl_prb_utilization: higher_is_better=false supaya sorting
+      "terburuk" mengambil yang paling congested.

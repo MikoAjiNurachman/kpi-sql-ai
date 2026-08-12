@@ -1,0 +1,14 @@
+metrics:
+  - id: e_rab_drop_rate
+    family: drop_rate
+    label: "E-RAB Drop Rate"
+    aliases: ["e-rab drop rate", "erab drop rate", "drop rate", "erab drop",
+              "e rab drop", "drop rate data", "dcr data"]
+    category: retainability
+    table: meas_4g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_e_rab_drop_rate_percent] }
+    denominator: { op: sum, terms: [denum_e_rab_drop_rate_percent] }
+    expose_parts: true
+    higher_is_better: false

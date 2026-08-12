@@ -1,0 +1,214 @@
+# Tabel fakta.
+#
+# 2026-07-30: PoC tidak lagi dikunci ke satu tabel. 2G dan 5G ditambahkan atas
+# permintaan user. Ketiganya diverifikasi lewat cmd/dbprobe dan berbagi kerangka
+# yang SAMA:
+#
+#   kolom      | 2G   | 4G   | 5G
+#   -----------|------|------|------
+#   date       | date | date | date
+#   network_cell_id  | uuid | uuid | uuid
+#   tech       | '2G' | '4G' | '5G'   <- konstan per tabel
+#   partisi    | 37   | 37   | 43     (bulanan)
+#   jml kolom  | 158  | 595  | 363
+#
+# Karena `network_cell_id` ada di ketiganya, SELURUH dimensi dan filter berlaku
+# untuk ketiga tabel tanpa perubahan — join `network_cell` identik.
+#
+# LINTAS TEKNOLOGI (sejak 2026-08-01): metric dari tabel berbeda BOLEH digabung.
+# Renderer membangun UNION ALL — satu cabang per tabel, plus kolom `tech`
+# sebagai penanda baris. Lihat internal/renderer/union.go.
+#
+# Syaratnya metric-metric itu punya `family` yang sama (payload 2G/4G/5G semua
+# ber-family `payload`), karena nama family jadi nama kolom keluaran bersama.
+# Metric tanpa family tetap tidak bisa ikut — itu default yang aman.
+#
+# Sufiks `_2g`/`_5g` pada ID tetap dipertahankan: teknologi sebuah metric harus
+# kelihatan dari namanya, baik di query tunggal maupun gabungan.
+#
+# Catatan fungsi nds():
+#   nds(numerator, denominator) adalah UDF milik client — null/divide-safe ratio.
+#   Renderer memakainya apa adanya. MINTA DEFINISI FUNGSINYA ke client sebelum M2
+#   supaya perilaku pembagian-nol dan tipe kembalian terkonfirmasi.
+
+tables:
+  - id: meas_4g_daily
+    tech: "4G"
+    variant: daily
+    # Script contoh dari client menulis `r11.meas_4g_daily`, tapi di database
+    # produksi yang diberikan schema `r11` TIDAK ADA. Tabelnya
+    # `public.meas_4g_daily` — partitioned per bulan, distributed lewat Citus
+    # dengan columnar storage.
+    #
+    # Diverifikasi 2026-07-28: 37 partisi (2023-08 s/d 2026-08), ~130 rb baris
+    # per hari, dan seluruh 26 kolom yang dipakai katalog ini ada dengan nama
+    # persis sama.
+    #
+    # KONFIRMASI KE CLIENT: apakah `r11` skema di environment lain, atau
+    # sekadar sisa penulisan lama?
+    sql: public.meas_4g_daily
+    alias: m
+    time_column: m.date
+    time_type: date
+    grains: [day, week, month]
+    default_join: network_cell
+    description: "KPI harian LTE per cell (RAN + VoLTE)"
+    # Batas rentang tanggal per grain, dipakai guard (PLAN.md M3)
+    max_range_days:
+      day: 92
+      week: 366
+      month: 1096
+
+  # Diverifikasi 2026-07-30 lewat cmd/dbprobe: 37 partisi bulanan, 158 kolom,
+  # `date`/`network_cell_id`/`tech` sama seperti 4G, tech konstan '2G'.
+  - id: meas_2g_daily
+    tech: "2G"
+    variant: daily
+    sql: public.meas_2g_daily
+    alias: m
+    time_column: m.date
+    time_type: date
+    grains: [day, week, month]
+    default_join: network_cell
+    description: "KPI harian GSM/2G per cell (TCH, SDCCH, GPRS/EDGE)"
+    max_range_days:
+      day: 92
+      week: 366
+      month: 1096
+
+  # Diverifikasi 2026-07-30 lewat cmd/dbprobe: 43 partisi bulanan, 363 kolom,
+  # tech konstan '5G'.
+  - id: meas_5g_daily
+    tech: "5G"
+    variant: daily
+    sql: public.meas_5g_daily
+    alias: m
+    time_column: m.date
+    time_type: date
+    grains: [day, week, month]
+    default_join: network_cell
+    description: "KPI harian NR/5G per cell (NSA: mobility, throughput, PRB)"
+    max_range_days:
+      day: 92
+      week: 366
+      month: 1096
+
+  # ── Varian per jam (hourly) ───────────────────────────────────────────────
+  # Ditambahkan 2026-08-04 atas feedback client 04/08/2026.
+  #
+  # Diverifikasi lewat cmd/dbprobe: 119 partisi (daily 38), `datetime` TERISI
+  # (sampel 2026-06-02 menunjukkan jam 00:00 s/d 13:00), dan SELURUH kolom
+  # num/denum katalog ada dengan nama identik — 2G 32 kolom, 4G 18, 5G 35.
+  # Karena itu metric TIDAK diduplikasi per varian; lihat catatan `variant` di
+  # internal/catalog/types.go.
+  #
+  # time_column SENGAJA `m.datetime`, bukan `m.date`. Kolom `date` juga ada di
+  # tabel ini, tapi memfilter dengannya membuang informasi jam dan membuat
+  # grain `hour` mustahil.
+  #
+  # Partisinya MINGGUAN (`meas_4g_hourly_p2026w23_...`), bukan bulanan seperti
+  # tabel daily. Filter `datetime` terbukti memangkas di level chunk columnar
+  # (Columnar Chunk Group Filters), jadi rentang sempit memang murah.
+  #
+  # ── max_range_days DIUKUR, bukan ditebak (cmd/dbprobe, 2026-08-04) ────────
+  # Beban nyata di meas_4g_hourly: grain hour, join network_cell, group by site.
+  #
+  #   rentang | baris keluaran | waktu
+  #   --------|----------------|-------
+  #   1 hari  |        397.253 |  5,7 s
+  #   3 hari  |      1.192.065 | 14,3 s
+  #
+  # Linear ~4,8 detik/hari, jadi 7 hari ≈ 34 detik. Nilai awal `hour: 3` adalah
+  # TEBAKAN dan terbukti terlalu longgar — diganti angka di bawah.
+  #
+  # PERINGATAN yang tidak tertangkap guard ini: ledakan baris berasal dari
+  # (jam x dimensi), BUKAN dari rentang tanggal saja. "per jam per site" 1 hari
+  # sudah 397 rb baris; tanpa dimensi cuma 24 baris dengan biaya scan yang sama.
+  # Guard rentang tanggal itu alat tumpul. Guard berbasis perkiraan jumlah baris
+  # adalah tindak lanjut yang sebenarnya diperlukan — belum ada.
+  - id: meas_2g_hourly
+    tech: "2G"
+    variant: hourly
+    base: meas_2g_daily
+    sql: public.meas_2g_hourly
+    alias: m
+    time_column: m.datetime
+    time_type: timestamp
+    grains: [hour, day]
+    default_join: network_cell
+    description: "KPI per jam GSM/2G per cell"
+    max_range_days:
+      hour: 2
+      day: 7
+
+  - id: meas_4g_hourly
+    tech: "4G"
+    variant: hourly
+    base: meas_4g_daily
+    sql: public.meas_4g_hourly
+    alias: m
+    time_column: m.datetime
+    time_type: timestamp
+    grains: [hour, day]
+    default_join: network_cell
+    description: "KPI per jam LTE per cell"
+    max_range_days:
+      hour: 2
+      day: 7
+
+  - id: meas_5g_hourly
+    tech: "5G"
+    variant: hourly
+    base: meas_5g_daily
+    sql: public.meas_5g_hourly
+    alias: m
+    time_column: m.datetime
+    time_type: timestamp
+    grains: [hour, day]
+    default_join: network_cell
+    description: "KPI per jam NR/5G per cell"
+    max_range_days:
+      hour: 2
+      day: 7
+
+  # ── Varian busy hour (jam sibuk berdasarkan active user) ──────────────────
+  # HANYA 4G dan 5G. 2G TIDAK punya tabel _bh_activeuser — yang ada cuma
+  # meas_2g_daily_bh_traffic, dan basisnya beda (Erlang traffic, bukan active
+  # user) sehingga angkanya tidak sebanding. Keputusan user 2026-08-04:
+  # "busy hour 2G" dijawab clarification_needed, JANGAN dialihkan ke bh_traffic.
+  #
+  # time_column `m.date`, BUKAN `m.datetime`. Diverifikasi 2026-08-04: kolom
+  # `time` dan `datetime` di tabel ini NULL di seluruh sampel. Satu baris =
+  # satu cell per hari, yaitu jam sibuk hari itu. Jam sibuknya sendiri TIDAK
+  # tercatat, jadi tabel ini bergrain HARIAN meskipun namanya "busy hour".
+  - id: meas_4g_daily_bh_activeuser
+    tech: "4G"
+    variant: bh_activeuser
+    base: meas_4g_daily
+    sql: public.meas_4g_daily_bh_activeuser
+    alias: m
+    time_column: m.date
+    time_type: date
+    grains: [day, week, month]
+    default_join: network_cell
+    description: "KPI LTE pada busy hour (jam sibuk per active user), satu baris per cell per hari"
+    max_range_days:
+      day: 92
+      week: 366
+      month: 1096
+
+  - id: meas_5g_daily_bh_activeuser
+    tech: "5G"
+    variant: bh_activeuser
+    base: meas_5g_daily
+    sql: public.meas_5g_daily_bh_activeuser
+    alias: m
+    time_column: m.date
+    time_type: date
+    grains: [day, week, month]
+    default_join: network_cell
+    description: "KPI NR/5G pada busy hour (jam sibuk per active user), satu baris per cell per hari"
+    max_range_days:
+      day: 92
+      week: 366
+      month: 1096

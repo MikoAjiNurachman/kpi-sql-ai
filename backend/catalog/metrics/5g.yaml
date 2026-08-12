@@ -1,0 +1,410 @@
+# KPI 5G / NR — tabel fakta public.meas_5g_daily
+#
+# Ditambahkan 2026-07-30 atas permintaan user.
+#
+# SEMUA nama kolom disalin VERBATIM dari information_schema, dan setiap pasangan
+# num/denum sudah DIEKSEKUSI ke DB client (nds(sum(num), sum(denum))) untuk
+# memastikan kolomnya ada, terisi, dan skalanya benar. Angka hasil ukurnya
+# dicatat di tiap metric — itu yang menentukan `unit`, karena `unit: percent`
+# membuat lapisan tampilan mengalikan 100.
+#
+# ==============================================================================
+# RETAINABILITY — DULU DIBLOKIR, DIBUKA 2026-08-03
+# ==============================================================================
+#
+# Blokirnya dulu: ada DUA pasangan kolom yang saling bertentangan, dan dua-duanya
+# terisi dengan nilai BERBEDA (diukur 2026-06-01):
+#   nr_retainability_num / nr_retainability_denum   ->  85 / 4274   = 1,99%
+#   num_nr_retainability / denum_nr_retainability   -> 392 / 39743  = 0,99%
+# Selisihnya 2x, dan tidak ada apa pun DI DATA yang bisa memutus mana yang
+# dipakai client.
+#
+# Yang memutus akhirnya bukan data, tapi SCRIPT CLIENT SENDIRI:
+# testdata/sample_query_5g.sql memakai
+#   SUM(num_nr_retainability) / SUM(denum_nr_retainability) * 100 AS nr_drop_rate
+# Itu pilihan client, tertulis, jadi pertanyaannya sudah terjawab.
+#
+# Yang MASIH terbuka: apakah NR retainability sepadan dengan E-RAB drop rate 4G
+# dan TCH drop rate 2G. Karena itu nr_drop_rate_5g SENGAJA tanpa `family` —
+# bisa ditanyakan sendiri, belum bisa digabung lintas teknologi.
+#
+# ------------------------------------------------------------------------------
+# Availability dan Accessibility DULU juga ada di daftar ini. Keduanya dibuka
+# 2026-08-01 setelah diprobe lebih teliti — jawabannya ternyata ada di datanya
+# sendiri, bukan pada client:
+#   availability   -> num_availability berisi DETIK uptime, pembaginya konstanta
+#                     86400 x jumlah cell-hari. Butuh term @const/@count.
+#   accessibility  -> denominatornya number_of_sn_add_requests.
+# Detail + angka verifikasinya ada di komentar masing-masing metric di bawah.
+# Pelajarannya: "tidak ada kolom denum_X" bukan berarti KPI-nya tidak bisa
+# dihitung — probe dulu sampai paham arti kolomnya.
+# ------------------------------------------------------------------------------
+#
+# CATATAN: `spectrum_eff_num` dan `num_spectrum_eff` juga kembar, TAPI nilainya
+# identik (5.68845584072e+11 dua-duanya), jadi aman — dipakai yang `num_*`
+# supaya konsisten dengan pasangan lain di file ini.
+# ==============================================================================
+
+metrics:
+  # --- Availability ---------------------------------------------------------
+  # Dibuka 2026-08-01. Dulu diblokir "tunggu client", ternyata jawabannya ada di
+  # datanya sendiri: `num_availability` berisi DETIK uptime per cell-hari
+  # (85125 saat kolom `availability` melaporkan 98,52%), dan 85125/86400 =
+  # 98,52%. Jadi pembaginya konstanta 86400 detik/hari dikali jumlah cell-hari,
+  # bukan sebuah kolom — makanya `denum_availability` memang tidak pernah ada.
+  #
+  # `cell_availability_rate_num` TERBUKTI duplikat `num_availability` (nilainya
+  # identik di semua baris sampel), jadi bukan denominator.
+  #
+  # Ditulis lewat term khusus @const/@count supaya rollup tetap benar: naik ke
+  # weekly/monthly menambah cell-hari, dan pembaginya ikut bertambah. Memakai
+  # kolom `availability` yang sudah persen akan berarti me-rata-rata rasio (P3).
+  - id: availability_5g
+    family: availability
+    label: "Cell Availability (5G)"
+    aliases: ["availability 5g", "cell availability 5g", "ketersediaan 5g",
+              "availability nr", "avail 5g",
+              "avail_5g", "cell_availability_rate_num"]
+    category: availability
+    table: meas_5g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_availability] }
+    denominator: { op: product, terms: ["@const:86400", "@count"] }
+    expose_parts: true
+    higher_is_better: true
+
+  # --- Accessibility --------------------------------------------------------
+  # Dibuka 2026-08-01. Denominatornya ketemu: `number_of_sn_add_requests`.
+  # Numeratornya `number_of_times_that_an_sn_is_added_successfully`, yang
+  # nilainya IDENTIK dengan `num_sn_setup_success_rate` di semua baris sampel.
+  #
+  # Hasil recompute beda ~0,05% dari kolom jadi `sn_setup_success_rate`
+  # (89928/90250 = 99,643% vs 99,690% dilaporkan). Polanya khas average-of-
+  # ratios: kolom jadi mereka merata-ratakan rasio per jam, punya kita menghitung
+  # ulang dari cacahan mentah. Punya kita yang benar untuk rollup — tapi kalau
+  # client membandingkan dengan dashboard mereka, SELISIH INI YANG AKAN TERLIHAT.
+  - id: sn_setup_sr_5g
+    family: accessibility
+    label: "SN Setup Success Rate (5G)"
+    aliases: ["sn setup success rate", "sn setup sr", "accessibility 5g",
+              "sn add success rate", "setup success rate 5g"]
+    category: accessibility
+    table: meas_5g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [number_of_times_that_an_sn_is_added_successfully] }
+    denominator: { op: sum, terms: [number_of_sn_add_requests] }
+    expose_parts: true
+    higher_is_better: true
+
+  # --- Mobility -------------------------------------------------------------
+  # Diukur: 0.9696 -> pecahan, jadi percent benar.
+  - id: nr_mobility_5g
+    family: handover_sr
+    label: "NR Mobility Success Rate (5G)"
+    aliases: ["nr mobility", "mobility 5g", "nr mobility success rate",
+              "mobility nr", "mobilitas 5g"]
+    category: mobility
+    table: meas_5g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [nr_mobility_num] }
+    denominator: { op: sum, terms: [nr_mobility_denum] }
+    expose_parts: true
+    higher_is_better: true
+
+  # Diukur: 0.9588
+  - id: inter_ho_sr_5g
+    label: "Inter Handover Success Rate (5G)"
+    aliases: ["inter handover", "inter ho sr", "inter handover success rate",
+              "inter ho 5g"]
+    category: mobility
+    table: meas_5g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_inter_handover_success_rate] }
+    denominator: { op: sum, terms: [denum_inter_handover_success_rate] }
+    expose_parts: true
+    higher_is_better: true
+
+  # Diukur: 0.9973
+  - id: intra_ho_sr_5g
+    label: "Intra Handover Success Rate (5G)"
+    aliases: ["intra handover", "intra ho sr", "intra handover success rate",
+              "intra ho 5g"]
+    category: mobility
+    table: meas_5g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_intra_handover_success_rate] }
+    denominator: { op: sum, terms: [denum_intra_handover_success_rate] }
+    expose_parts: true
+    higher_is_better: true
+
+  # --- Utilization ----------------------------------------------------------
+  # Diukur: DL 0.1559 · UL 0.2890 -> pecahan.
+  - id: dl_prb_utilization_5g
+    family: dl_prb_utilization
+    label: "DL PRB Utilization (5G)"
+    aliases: ["dl prb utilization 5g", "prb utilization 5g", "prb dl 5g",
+              "utilisasi prb 5g", "prb util 5g",
+              "dl_prb_util_5g"]
+    category: utilization
+    table: meas_5g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_prb_utilization_dl] }
+    denominator: { op: sum, terms: [denum_prb_utilization_dl] }
+    expose_parts: true
+    higher_is_better: false
+
+  # family diisi karena sisi 4G-nya (ul_prb_utilization) kini ada DAN
+  # satuannya sama-sama percent — satu-satunya pasangan lintas teknologi baru
+  # yang bisa dipastikan tanpa konversi maupun tafsir.
+  - id: ul_prb_utilization_5g
+    family: ul_prb_utilization
+    label: "UL PRB Utilization (5G)"
+    aliases: ["ul prb utilization 5g", "prb ul 5g", "prb utilization uplink 5g",
+              "ul prb util 5g", "prb uplink 5g"]
+    category: utilization
+    table: meas_5g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_prb_utilization_ul] }
+    denominator: { op: sum, terms: [denum_prb_utilization_ul] }
+    expose_parts: true
+    higher_is_better: false
+
+  # --- Quality / throughput -------------------------------------------------
+  # Diukur: 42.94 -> Mbps (bukan kbps seperti padanan 4G-nya).
+  - id: user_dl_throughput_5g
+    label: "User DL Throughput (Mbps, 5G)"
+    aliases: ["user dl throughput 5g", "throughput 5g", "user throughput 5g",
+              "dl throughput 5g", "kecepatan download 5g",
+              "dl_user_thp_5g", "user_throughput_dl"]
+    category: quality
+    table: meas_5g_daily
+    kind: ratio
+    unit: mbps
+    numerator:   { op: sum, terms: [num_user_throughput_dl] }
+    denominator: { op: sum, terms: [denum_user_throughput_dl] }
+    expose_parts: true
+    higher_is_better: true
+
+  # Diukur: 5.83 Mbps
+  - id: user_ul_throughput_5g
+    label: "User UL Throughput (Mbps, 5G)"
+    aliases: ["user ul throughput 5g", "ul throughput 5g", "upload 5g",
+              "ul_user_thp_5g", "user_throughput_ul"]
+    category: quality
+    table: meas_5g_daily
+    kind: ratio
+    unit: mbps
+    numerator:   { op: sum, terms: [num_user_throughput_ul] }
+    denominator: { op: sum, terms: [denum_user_throughput_ul] }
+    expose_parts: true
+    higher_is_better: true
+
+  # Diukur: 55.82 Mbps
+  - id: cell_dl_throughput_5g
+    label: "Cell DL Throughput (Mbps, 5G)"
+    aliases: ["cell dl throughput 5g", "cell throughput 5g", "throughput cell 5g"]
+    category: quality
+    table: meas_5g_daily
+    kind: ratio
+    unit: mbps
+    numerator:   { op: sum, terms: [num_cell_throughput_dl_v2] }
+    denominator: { op: sum, terms: [denum_cell_throughput_dl_v2] }
+    expose_parts: true
+    higher_is_better: true
+
+  # Diukur: 18.88 Mbps
+  - id: cell_ul_throughput_5g
+    label: "Cell UL Throughput (Mbps, 5G)"
+    aliases: ["cell ul throughput 5g", "cell uplink throughput 5g"]
+    category: quality
+    table: meas_5g_daily
+    kind: ratio
+    unit: mbps
+    numerator:   { op: sum, terms: [num_cell_throughput_ul_v2] }
+    denominator: { op: sum, terms: [denum_cell_throughput_ul_v2] }
+    expose_parts: true
+    higher_is_better: true
+
+  # Diukur: 10.96 -> skala CQI 0..15, BUKAN persen. Unit `ratio`, sama seperti
+  # average_cqi di 4G.
+  - id: average_cqi_5g
+    family: cqi
+    label: "Average CQI (5G)"
+    aliases: ["average cqi 5g", "cqi 5g", "rata rata cqi 5g"]
+    category: quality
+    table: meas_5g_daily
+    kind: ratio
+    unit: ratio
+    numerator:   { op: sum, terms: [num_average_cqi] }
+    denominator: { op: sum, terms: [denum_average_cqi] }
+    expose_parts: true
+    higher_is_better: true
+
+  # Diukur: 9.42
+  - id: average_cqi_64qam_5g
+    label: "Average CQI 64QAM (5G)"
+    aliases: ["cqi 64qam", "average cqi 64 qam", "cqi 64 qam 5g"]
+    category: quality
+    table: meas_5g_daily
+    kind: ratio
+    unit: ratio
+    numerator:   { op: sum, terms: [num_average_cqi_64_qam] }
+    denominator: { op: sum, terms: [denum_average_cqi_64_qam] }
+    expose_parts: true
+    higher_is_better: true
+
+  # Diukur: DL 9.10 · UL 1.08 -> milidetik.
+  - id: latency_dl_5g
+    label: "DL Latency (ms, 5G)"
+    aliases: ["latency 5g", "latency dl 5g", "dl latency", "delay 5g",
+              "latensi 5g",
+              "dl_latency_5g"]
+    category: quality
+    table: meas_5g_daily
+    kind: ratio
+    unit: ms
+    numerator:   { op: sum, terms: [num_latency_dl] }
+    denominator: { op: sum, terms: [denum_latency_dl] }
+    expose_parts: true
+    higher_is_better: false
+
+  - id: latency_ul_5g
+    label: "UL Latency (ms, 5G)"
+    aliases: ["latency ul 5g", "ul latency", "delay uplink 5g",
+              "ul_latency_5g"]
+    category: quality
+    table: meas_5g_daily
+    kind: ratio
+    unit: ms
+    numerator:   { op: sum, terms: [num_latency_ul] }
+    denominator: { op: sum, terms: [denum_latency_ul] }
+    expose_parts: true
+    higher_is_better: false
+
+  # Diukur: 1.04e-08 -> pecahan yang sangat kecil, tetap pecahan.
+  - id: packet_loss_5g
+    label: "Packet Loss (5G)"
+    aliases: ["packet loss 5g", "packet loss", "paket hilang 5g"]
+    category: quality
+    table: meas_5g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_packet_loss] }
+    denominator: { op: sum, terms: [denum_packet_loss] }
+    expose_parts: true
+    higher_is_better: false
+
+  # Diukur: 3.665 -> bit/s/Hz, bukan persen.
+  - id: spectrum_efficiency_5g
+    label: "Spectrum Efficiency (5G)"
+    aliases: ["spectrum efficiency 5g", "spectral efficiency 5g", "spectrum eff",
+              "efisiensi spektrum 5g",
+              "se_5g"]
+    category: utilization
+    table: meas_5g_daily
+    kind: ratio
+    unit: bps_per_hz
+    numerator:   { op: sum, terms: [num_spectrum_eff] }
+    denominator: { op: sum, terms: [denum_spectrum_eff] }
+    expose_parts: true
+    higher_is_better: true
+
+  # --- Traffic --------------------------------------------------------------
+  - id: payload_mbyte_5g
+    family: payload
+    label: "Payload (MByte, 5G)"
+    aliases: ["payload 5g", "payload mbyte 5g", "data volume 5g",
+              "volume data 5g", "trafik 5g",
+              "payload_5g_gb"]
+    category: traffic
+    table: meas_5g_daily
+    kind: counter
+    agg: sum
+    column: payload
+    unit: mbyte
+    higher_is_better: true
+    notes: >
+      Kolomnya `payload` (tanpa sufiks _mbyte), tapi satuannya MByte —
+      diverifikasi: payload = payload_dl_mbyte + payload_ul_mbyte per baris.
+
+  - id: dl_payload_mbyte_5g
+    family: dl_payload
+    label: "DL Payload (MByte, 5G)"
+    aliases: ["dl payload 5g", "payload downlink 5g", "download volume 5g",
+              "payload_5g_gb_dl", "payload_dl"]
+    category: traffic
+    table: meas_5g_daily
+    kind: counter
+    agg: sum
+    column: payload_dl_mbyte
+    unit: mbyte
+    higher_is_better: true
+
+  - id: ul_payload_mbyte_5g
+    family: ul_payload
+    label: "UL Payload (MByte, 5G)"
+    aliases: ["ul payload 5g", "payload uplink 5g", "upload volume 5g",
+              "payload_5g_gb_ul", "payload_ul"]
+    category: traffic
+    table: meas_5g_daily
+    kind: counter
+    agg: sum
+    column: payload_ul_mbyte
+    unit: mbyte
+    higher_is_better: true
+
+  # max() bukan sum(): ini puncak jumlah user, dan menjumlahkan puncak antar
+  # cell/hari menghasilkan angka yang tidak berarti apa pun.
+  - id: max_active_user_5g
+    label: "Max Active User (5G)"
+    aliases: ["max active user 5g", "active user 5g", "user aktif 5g",
+              "jumlah user 5g", "max user 5g",
+              "active_user_5g"]
+    category: traffic
+    table: meas_5g_daily
+    kind: gauge
+    agg: max
+    column: max_active_user_number
+    unit: count
+
+  - id: max_rrc_user_5g
+    family: max_rrc_user
+    label: "Max RRC User (5G)"
+    aliases: ["max rrc user 5g", "rrc user 5g", "rrc connected user 5g",
+              "max_rrc_user_number"]
+    category: traffic
+    table: meas_5g_daily
+    kind: gauge
+    agg: max
+    column: max_rrc_user_number
+    unit: count
+
+  # Datanya tersedia di testdata/sample_query_5g.sql
+  # (num_nr_retainability / denum_nr_retainability) tapi sebelumnya tidak
+  # pernah masuk katalog, jadi "drop rate 5g" tidak punya kandidat sama sekali.
+  #
+  # SENGAJA TANPA family: drop_rate. Komentar di TestCrossTechDitolak
+  # menyatakan "retainability 5G masih ambigu" — itu keputusan yang sudah
+  # diambil, dan menyamakan NR retainability dengan E-RAB drop rate 4G tanpa
+  # konfirmasi SME berarti menggabungkan dua definisi berbeda ke satu kolom.
+  # Metric ini tetap bisa ditanyakan sendiri; yang belum adalah penggabungannya.
+  - id: nr_drop_rate_5g
+    label: "NR Drop Rate (5G)"
+    aliases: ["nr drop rate", "drop rate 5g", "drop call 5g", "dcr 5g",
+              "nr retainability", "retainability 5g", "drop 5g",
+              "nr_drop_rate"]
+    category: retainability
+    table: meas_5g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_nr_retainability] }
+    denominator: { op: sum, terms: [denum_nr_retainability] }
+    expose_parts: true
+    higher_is_better: false

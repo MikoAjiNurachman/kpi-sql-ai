@@ -1,0 +1,93 @@
+# PENTING: `column` di sini adalah identifier dari catalog (aman, allowlisted).
+# NILAI filter TIDAK PERNAH masuk string SQL — selalu jadi parameter $n.
+
+filters:
+  - id: region
+    label: "Region"
+    aliases: ["region", "wilayah", "area"]
+    column: n.region
+    requires_join: [network_cell]
+    type: string
+    operators: [eq, in, not_in]
+
+  - id: site_id
+    label: "Site ID"
+    aliases: ["site", "site id", "enodeb", "enb"]
+    column: n.site_id
+    requires_join: [network_cell]
+    type: string
+    operators: [eq, in, not_in, like]
+
+  - id: cell
+    label: "Cell"
+    # Alias "sector" dicabut — ada filter `sector` sendiri di bawah, dan kolom
+    # n.sector memang ada. Lihat catatan yang sama di dimensions.yaml.
+    aliases: ["cell"]
+    column: n.cell
+    requires_join: [network_cell]
+    type: string
+    operators: [eq, in]
+
+  # ---------------------------------------------------------------------------
+  # Tambahan 2026-07-30 — pasangan filter untuk dimensi baru dari network_cell.
+  # Tanpa ini kolom barunya cuma bisa di-GROUP BY, tidak bisa disaring, jadi
+  # "CSSR per site khusus band LTE1800" tidak mungkin dijawab.
+  # ---------------------------------------------------------------------------
+
+  - id: band
+    label: "Band"
+    aliases: ["band", "frekuensi", "pita frekuensi", "layer"]
+    column: n.band
+    requires_join: [network_cell]
+    type: string
+    operators: [eq, in, not_in]
+
+  - id: subnetwork_name
+    label: "Subnetwork (RTPO/BSC)"
+    aliases: ["subnetwork", "sub network", "rtpo", "bsc", "cluster"]
+    column: n.subnetwork_name
+    requires_join: [network_cell]
+    type: string
+    operators: [eq, in, not_in, like]
+
+  # Tanpa kata "enodeb" — alias itu milik filter `site_id`. Lihat catatan di
+  # dimensions.yaml.
+  - id: managedelement_name
+    label: "Managed Element"
+    aliases: ["managedelement", "managed element", "nama managed element"]
+    column: n.managedelement_name
+    requires_join: [network_cell]
+    type: string
+    operators: [eq, in, not_in, like]
+
+  - id: sector
+    label: "Sector"
+    aliases: ["sector", "sektor", "nomor sektor"]
+    column: n.sector
+    requires_join: [network_cell]
+    type: string
+    operators: [eq, in, not_in]
+
+  - id: vendor
+    label: "Vendor"
+    aliases: ["vendor", "pabrikan", "merek"]
+    column: n.vendor
+    requires_join: [network_cell]
+    type: string
+    operators: [eq, in, not_in]
+
+  # PERHATIAN: `tech` KONSTAN per tabel fakta — '2G' di meas_2g_daily, '4G' di
+  # meas_4g_daily, '5G' di meas_5g_daily (diverifikasi 2026-07-30). Yang
+  # menentukan teknologi mana yang diquery adalah METRIC-nya (lihat sufiks
+  # `_2g`/`_5g`), bukan filter ini.
+  #
+  # Jadi filter ini gunanya cuma untuk menegaskan, dan menyaring tech yang tidak
+  # cocok dengan tabelnya akan mengembalikan NOL baris — bukan error. Contoh:
+  # metric `cell_availability` (4G) + filter tech='2G' = kosong.
+  - id: tech
+    label: "Technology"
+    aliases: ["tech", "teknologi", "rat"]
+    column: n.tech
+    requires_join: [network_cell]
+    type: string
+    operators: [eq, in]

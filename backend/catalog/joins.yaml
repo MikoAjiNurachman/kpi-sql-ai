@@ -1,0 +1,9 @@
+joins:
+  - id: network_cell
+    sql: "join network_cell n on m.network_cell_id = n.id"
+    alias: n
+    # Daftar ini dokumentasi, bukan gerbang: yang menentukan join ikut atau
+    # tidak adalah `requires_join` di tiap dimensi/filter. Tetap harus akurat —
+    # kalau isinya basi, pembaca berikutnya menyimpulkan kolom yang tersedia
+    # dari daftar yang salah.
+    provides: [cell, cell_name, site, site_name, managedelement_name, region, subnetwork_name, band, sector, vendor, tech]

@@ -1,0 +1,349 @@
+{
+  "timestamp": "2026-08-04T14:35:09Z",
+  "config": {
+    "model": "qwen3.6-35b-a3b",
+    "base_url": "http://127.0.0.1:1234/v1",
+    "embed_model": "text-embedding-bge-m3",
+    "embed_cache_path": "catalog\\.embeddings\\embeddings.json",
+    "embed_cache_exists": true,
+    "disable_thinking": false,
+    "timeout_sec": 300
+  },
+  "cases": [
+    {
+      "id": "g027",
+      "question": "payload per jam per cell untuk site AMB002 tanggal 2 Juni 2026",
+      "status": "fail",
+      "scored": true,
+      "actual_intent": {
+        "metrics": [
+          "payload_mbyte"
+        ],
+        "dimensions": [
+          "cell"
+        ],
+        "table_variant": "hourly",
+        "time_grain": "hour",
+        "date_from": "2026-06-02",
+        "date_to": "2026-06-02",
+        "filters": [],
+        "order_by": [],
+        "limit": 0,
+        "candidates": [
+          "payload_mbyte",
+          "payload_mbyte_2g",
+          "cell_availability",
+          "ul_payload_mbyte_5g",
+          "cell_dl_throughput_kbps",
+          "cell_ul_throughput_kbps",
+          "payload_mbyte_5g",
+          "dl_payload_mbyte_5g",
+          "availability_5g",
+          "cell_ul_throughput_5g",
+          "cell_dl_throughput_5g",
+          "ul_traffic_volume_mbyte",
+          "dl_traffic_volume_mbyte",
+          "tbf_completion_sr_2g"
+        ]
+      },
+      "expected_intent": {
+        "metrics": [
+          "payload_mbyte"
+        ],
+        "dimensions": [
+          "cell"
+        ],
+        "table_variant": "hourly",
+        "time_grain": "hour",
+        "date_from": "2026-06-02",
+        "date_to": "2026-06-02",
+        "filters": [
+          {
+            "field": "site_id",
+            "operator": "in",
+            "values": [
+              "AMB002"
+            ]
+          }
+        ]
+      },
+      "metric_match": true,
+      "metric_precision": 1,
+      "metric_recall": 1,
+      "metric_f1": 1,
+      "dim_match": true,
+      "variant_match": true,
+      "grain_match": true,
+      "date_from_match": true,
+      "date_to_match": true,
+      "date_match": true,
+      "filter_match": false,
+      "order_match": true,
+      "limit_match": true,
+      "latency_ms": 3971,
+      "error": "filter: want [site_id in [AMB002]] got []"
+    },
+    {
+      "id": "g028",
+      "question": "cssr busy hour per site Desember 2023",
+      "status": "pass",
+      "scored": true,
+      "actual_intent": {
+        "metrics": [
+          "cssr"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "table_variant": "bh_activeuser",
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": [],
+        "order_by": [],
+        "limit": 0,
+        "candidates": [
+          "cssr",
+          "rrc_setup_sr",
+          "user_dl_throughput_kbps",
+          "dl_traffic_volume_mbyte",
+          "user_ul_throughput_kbps",
+          "cell_dl_throughput_kbps",
+          "csfb_sr",
+          "ul_traffic_volume_mbyte",
+          "call_drop_rate",
+          "cell_ul_throughput_kbps",
+          "tbf_completion_sr_2g",
+          "hosr_2g",
+          "ifho_sr",
+          "sdsr_2g",
+          "e_rab_setup_sr"
+        ]
+      },
+      "expected_intent": {
+        "metrics": [
+          "cssr"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "table_variant": "bh_activeuser",
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31"
+      },
+      "metric_match": true,
+      "metric_precision": 1,
+      "metric_recall": 1,
+      "metric_f1": 1,
+      "dim_match": true,
+      "variant_match": true,
+      "grain_match": true,
+      "date_from_match": true,
+      "date_to_match": true,
+      "date_match": true,
+      "filter_match": true,
+      "order_match": true,
+      "limit_match": true,
+      "latency_ms": 2459
+    },
+    {
+      "id": "g029",
+      "question": "tch availability busy hour per site Juni 2026",
+      "status": "pass",
+      "scored": false,
+      "clarification": "Busy hour tidak tersedia untuk 2G — hanya untuk 4G dan 5G. Mau dilanjutkan dengan data harian 2G, atau busy hour untuk 4G/5G?",
+      "unmapped": [
+        "tch availability busy hour per site Juni 2026"
+      ],
+      "suggestions": [
+        "tch_availability_2g",
+        "cell_availability",
+        "tch_assignment_sr_2g",
+        "tch_blocking_2g",
+        "tch_traffic_erl_2g"
+      ],
+      "actual_intent": {
+        "metrics": null,
+        "dimensions": null,
+        "time_grain": "",
+        "date_from": "",
+        "date_to": "",
+        "filters": null,
+        "order_by": null,
+        "limit": 0,
+        "clarification_needed": "Busy hour tidak tersedia untuk 2G — hanya untuk 4G dan 5G. Mau dilanjutkan dengan data harian 2G, atau busy hour untuk 4G/5G?",
+        "unmapped": [
+          "tch availability busy hour per site Juni 2026"
+        ],
+        "suggestions": [
+          "tch_availability_2g",
+          "cell_availability",
+          "tch_assignment_sr_2g",
+          "tch_blocking_2g",
+          "tch_traffic_erl_2g"
+        ]
+      },
+      "metric_match": false,
+      "metric_precision": 0,
+      "metric_recall": 0,
+      "metric_f1": 0,
+      "dim_match": false,
+      "variant_match": false,
+      "grain_match": false,
+      "date_from_match": false,
+      "date_to_match": false,
+      "date_match": false,
+      "filter_match": false,
+      "order_match": false,
+      "limit_match": false,
+      "latency_ms": 4291
+    },
+    {
+      "id": "g030",
+      "question": "payload per site Desember 2023",
+      "status": "pass",
+      "scored": true,
+      "actual_intent": {
+        "metrics": [
+          "payload_mbyte"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31",
+        "filters": [],
+        "order_by": [],
+        "limit": 0,
+        "candidates": [
+          "payload_mbyte",
+          "payload_mbyte_2g",
+          "payload_mbyte_5g",
+          "ul_payload_mbyte_5g",
+          "dl_payload_mbyte_5g",
+          "dl_traffic_volume_mbyte",
+          "ul_traffic_volume_mbyte",
+          "user_dl_throughput_kbps",
+          "cell_dl_throughput_kbps",
+          "user_ul_throughput_kbps",
+          "cell_ul_throughput_kbps"
+        ]
+      },
+      "expected_intent": {
+        "metrics": [
+          "payload_mbyte"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "table_variant": "daily",
+        "time_grain": "day",
+        "date_from": "2023-12-01",
+        "date_to": "2023-12-31"
+      },
+      "metric_match": true,
+      "metric_precision": 1,
+      "metric_recall": 1,
+      "metric_f1": 1,
+      "dim_match": true,
+      "variant_match": true,
+      "grain_match": true,
+      "date_from_match": true,
+      "date_to_match": true,
+      "date_match": true,
+      "filter_match": true,
+      "order_match": true,
+      "limit_match": true,
+      "latency_ms": 2117
+    },
+    {
+      "id": "g031",
+      "question": "payload 5g per jam per site tanggal 2 Juni 2026",
+      "status": "pass",
+      "scored": true,
+      "actual_intent": {
+        "metrics": [
+          "payload_mbyte_5g"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "table_variant": "hourly",
+        "time_grain": "hour",
+        "date_from": "2026-06-02",
+        "date_to": "2026-06-02",
+        "filters": [],
+        "order_by": [],
+        "limit": 0,
+        "candidates": [
+          "payload_mbyte_5g",
+          "dl_payload_mbyte_5g",
+          "ul_payload_mbyte_5g",
+          "user_dl_throughput_5g",
+          "average_cqi_5g",
+          "latency_dl_5g",
+          "availability_5g",
+          "packet_loss_5g",
+          "cell_dl_throughput_5g",
+          "user_ul_throughput_5g",
+          "latency_ul_5g",
+          "nr_mobility_5g",
+          "nr_drop_rate_5g",
+          "max_active_user_5g",
+          "cell_ul_throughput_5g",
+          "average_cqi_64qam_5g",
+          "sn_setup_sr_5g",
+          "inter_ho_sr_5g",
+          "dl_prb_utilization_5g",
+          "spectrum_efficiency_5g",
+          "ul_prb_utilization_5g"
+        ]
+      },
+      "expected_intent": {
+        "metrics": [
+          "payload_mbyte_5g"
+        ],
+        "dimensions": [
+          "site"
+        ],
+        "table_variant": "hourly",
+        "time_grain": "hour",
+        "date_from": "2026-06-02",
+        "date_to": "2026-06-02"
+      },
+      "metric_match": true,
+      "metric_precision": 1,
+      "metric_recall": 1,
+      "metric_f1": 1,
+      "dim_match": true,
+      "variant_match": true,
+      "grain_match": true,
+      "date_from_match": true,
+      "date_to_match": true,
+      "date_match": true,
+      "filter_match": true,
+      "order_match": true,
+      "limit_match": true,
+      "latency_ms": 4003
+    }
+  ],
+  "summary": {
+    "total": 5,
+    "passed": 4,
+    "failed": 1,
+    "scored_cases": 4,
+    "intent_exact_pct": 80,
+    "metric_exact_pct": 100,
+    "metric_f1_avg": 100,
+    "metric_precision_avg": 100,
+    "metric_recall_avg": 100,
+    "dim_match_pct": 100,
+    "grain_accuracy_pct": 100,
+    "date_match_pct": 100,
+    "filter_match_pct": 75,
+    "p50_ms": 3971,
+    "p95_ms": 4233.4
+  }
+}

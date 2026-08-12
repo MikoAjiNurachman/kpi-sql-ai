@@ -1,0 +1,1 @@
+{"nodes": [{"id": "c_users_user_documents_coding_kpi_sql_ai_deploy_initdb_client_01_readonly_role_sql", "label": "01-readonly-role.sql", "file_type": "code", "source_file": "deploy/initdb/client/01-readonly-role.sql", "source_location": null}], "edges": []}

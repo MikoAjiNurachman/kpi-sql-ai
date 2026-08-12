@@ -1,0 +1,27 @@
+metrics:
+  - id: ifho_sr
+    family: handover_sr
+    label: "IFHO Success Rate"
+    aliases: ["ifho sr", "ifho", "inter frequency handover sr",
+              "inter freq ho", "handover sr", "hosr"]
+    category: mobility
+    table: meas_4g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_ifho_sr] }
+    denominator: { op: sum, terms: [denum_ifho_sr] }
+    expose_parts: true
+    higher_is_better: true
+
+  - id: csfb_sr
+    label: "CSFB Success Rate"
+    aliases: ["csfb sr", "csfb", "circuit switched fallback",
+              "csfb success rate", "fallback sr"]
+    category: mobility
+    table: meas_4g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [num_csfb_sr] }
+    denominator: { op: sum, terms: [denum_csfb_sr] }
+    expose_parts: true
+    higher_is_better: true

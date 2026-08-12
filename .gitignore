@@ -1,0 +1,31 @@
+# Go
+/backend/bin/
+*.exe
+*.test
+*.out
+
+# Node / Next.js
+/frontend/node_modules/
+/frontend/.next/
+/frontend/out/
+/frontend/.env*.local
+
+# Cache embedding (di-generate, jangan di-commit)
+/backend/.cache/
+/backend/embeddings.bin
+/backend/catalog/.embeddings/
+
+# Rahasia
+.env
+*.pem
+deploy/.env
+
+# Model (JANGAN pernah masuk git)
+/models/
+*.gguf
+*.safetensors
+
+# Data client — jangan sampai bocor ke repo
+*.csv
+/dumps/
+docs/

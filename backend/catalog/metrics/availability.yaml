@@ -1,0 +1,18 @@
+metrics:
+  - id: cell_availability
+    family: availability
+    label: "Cell Availability"
+    aliases: ["cell availability", "availability", "avail", "ketersediaan cell",
+              "cell avail"]
+    category: availability
+    table: meas_4g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [cell_availability_num] }
+    denominator: { op: sum, terms: [cell_availability_denum] }
+    higher_is_better: true
+    notes: >
+      Script asli punya varian alternatif yang di-comment:
+        nds(sum(cell_availability_num), (count(*) * (60*60))::double precision)
+      Konfirmasi ke SME varian mana yang jadi standar sebelum produksi.
+      PoC memakai varian num/denum yang aktif.

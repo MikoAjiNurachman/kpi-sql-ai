@@ -1,0 +1,28 @@
+metrics:
+  - id: call_drop_rate
+    label: "VoLTE Call Drop Rate"
+    aliases: ["call drop rate", "cdr", "drop call rate", "volte drop rate",
+              "drop call", "cdr volte", "drop rate volte"]
+    category: volte
+    table: meas_4g_daily
+    kind: ratio
+    unit: percent
+    numerator:   { op: sum, terms: [volte_call_drop_rate_num] }
+    denominator: { op: sum, terms: [volte_call_drop_rate_denum] }
+    expose_parts: true
+    higher_is_better: false
+    notes: >
+      Script asli juga punya varian call_drop_rate_mme (volte_call_drop_rate_mme_num
+      / _denum). Dua-duanya dipakai di lapangan. Varian MME belum masuk 15 metric
+      prioritas; tambahkan kalau SME bilang itu yang jadi acuan utama.
+
+  - id: traffic_erl
+    label: "VoLTE Traffic (Erlang)"
+    aliases: ["traffic erl", "erlang", "volte traffic", "trafik volte",
+              "voice traffic", "erl"]
+    category: volte
+    table: meas_4g_daily
+    kind: counter
+    agg: sum
+    column: volte_traffic_erl
+    unit: erlang
